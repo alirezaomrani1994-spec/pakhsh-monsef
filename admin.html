@@ -4,135 +4,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پنل مدیریت | پخش منصف</title>
+<title>مدیریت پخش منصف</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f2f5f3;font-family:Tahoma,Arial;color:#26352c}
+body{margin:0;background:#f3f6f4;color:#26352c;font-family:Tahoma,Arial}
 header{background:#126b48;color:white;padding:22px}
-header h2{margin:0}
-header p{font-size:12px}
-main{padding:16px;max-width:750px;margin:auto}
-.card{background:white;border-radius:14px;padding:17px;margin-bottom:15px;box-shadow:0 2px 8px #00000008}
-h3{font-size:16px;margin-top:0}
-input,select{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:6px 0 12px;font-family:inherit}
-button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:white;font-family:inherit;cursor:pointer}
+main{max-width:750px;margin:auto;padding:16px}
+.card{background:white;padding:17px;border-radius:14px;margin-bottom:15px}
+h2,h3{margin-top:0}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font-family:inherit}
+button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:white;font-family:inherit}
 .remove{background:#b53b3b}
-.product{border-bottom:1px solid #eee;padding:12px 0;font-size:13px;line-height:2}
-.product button{margin-left:5px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#eaf3ed;padding:15px;border-radius:10px;text-align:center}
-.stat b{display:block;color:#126b48;font-size:20px;margin-top:8px}
+.preview{width:120px;height:120px;object-fit:contain;background:#eef4ef;border-radius:12px;display:block;margin:10px 0}
+.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
+.product img{width:75px;height:75px;object-fit:contain;background:#f2f5f3;border-radius:9px}
+.details{flex:1;font-size:12px;line-height:2}
 .small{font-size:11px;color:#777;line-height:2}
 </style>
 </head>
 <body>
 <header>
 <h2>پخش منصف</h2>
-<p>پنل مدیریت فروشگاه</p>
+<p>پنل مدیریت کالاها</p>
 </header>
 <main>
 <div class="card">
-<h3>آمار فروشگاه</h3>
-<div class="stats">
-<div class="stat">تعداد کالاها<b id="count">۰</b></div>
-<div class="stat">حداقل سفارش<b>۴ میلیون</b></div>
-</div>
-</div>
-
-<div class="card">
 <h3>افزودن کالای جدید</h3>
-<input id="name" placeholder="نام کالا">
-<input id="category" placeholder="دسته‌بندی کالا">
-<input id="price" type="number" placeholder="قیمت فروش به تومان">
-<input id="icon" placeholder="ایموجی کالا، مثلاً 🥫">
-<button onclick="addProduct()">افزودن کالا</button>
-<p class="small" id="message"></p>
+
+<label>نام کالا</label>
+<input id="name" placeholder="مثلاً روغن مایع">
+
+<label>دسته‌بندی</label>
+<input id="category" placeholder="مثلاً روغن و چربی">
+
+<label>قیمت فروش به تومان</label>
+<input id="price" type="number" placeholder="قیمت کالا">
+
+<h3>عکس محصول</h3>
+<label>انتخاب عکس از گالری گوشی</label>
+<input id="file" type="file" accept="image/*">
+
+<p class="small">یا لینک مستقیم عکس از اینترنت را وارد کن:</p>
+<input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+
+<img id="preview" class="preview" alt="پیش‌نمایش عکس" hidden>
+
+<button onclick="addProduct()">ثبت کالا</button>
+<p id="message" class="small"></p>
 </div>
 
 <div class="card">
-<h3>مدیریت محصولات</h3>
+<h3>محصولات ثبت‌شده</h3>
 <div id="products"></div>
 </div>
-
-<div class="card">
-<h3>تنظیمات سفارش</h3>
-<label>حداقل مبلغ سفارش (تومان)</label>
-<input id="minimum" type="number" value="4000000">
-<button onclick="saveMinimum()">ذخیره حداقل سفارش</button>
-<p class="small" id="settingMessage"></p>
-</div>
-
-<p class="small">نسخه آزمایشی پنل مدیریت پخش منصف</p>
 </main>
 
 <script>
-const defaultProducts=[
-{name:"روغن مایع",category:"روغن و چربی",price:250000,icon:"🫒"},
-{name:"برنج ایرانی",category:"برنج و حبوبات",price:1800000,icon:"🍚"},
-{name:"رب گوجه فرنگی",category:"رب و کنسرو",price:85000,icon:"🥫"},
-{name:"ماکارونی",category:"ماکارونی",price:55000,icon:"🍝"},
-{name:"نوشابه",category:"نوشیدنی",price:45000,icon:"🥤"},
-{name:"شیر",category:"لبنیات",price:65000,icon:"🥛"},
-{name:"مایع ظرفشویی",category:"شوینده",price:95000,icon:"🧴"},
-{name:"لوبیا چیتی",category:"برنج و حبوبات",price:220000,icon:"🫘"}
-];
+const KEY="monsef_products";
+let products=[];
+let selectedImage="";
 
-let products;
 try{
-products=JSON.parse(localStorage.getItem("monsef_products"))||defaultProducts;
-}catch(e){products=defaultProducts;}
+products=JSON.parse(localStorage.getItem(KEY))||[];
+}catch(e){products=[];}
 
-function save(){
-localStorage.setItem("monsef_products",JSON.stringify(products));
-}
-function money(n){return Number(n).toLocaleString("fa-IR");}
-function render(){
-document.getElementById("count").textContent=money(products.length);
-document.getElementById("products").innerHTML=products.map((p,i)=>`
-<div class="product">
-<b>${p.icon} ${p.name}</b><br>
-دسته: ${p.category}<br>
-قیمت: ${money(p.price)} تومان<br>
-<button onclick="editProduct(${i})">تغییر قیمت</button>
-<button class="remove" onclick="deleteProduct(${i})">حذف کالا</button>
-</div>`).join("")||"هنوز کالایی ثبت نشده است.";
-}
-function addProduct(){
-let name=document.getElementById("name").value.trim();
-let category=document.getElementById("category").value.trim();
-let price=Number(document.getElementById("price").value);
-let icon=document.getElementById("icon").value.trim()||"📦";
-if(!name||!category||!price||price<1){
-document.getElementById("message").textContent="اطلاعات کالا را کامل وارد کنید.";
+const fileInput=document.getElementById("file");
+const urlInput=document.getElementById("imageUrl");
+const preview=document.getElementById("preview");
+
+fileInput.addEventListener("change",()=>{
+const file=fileInput.files[0];
+if(!file)return;
+if(!file.type.startsWith("image/")){
+alert("لطفاً یک فایل تصویری انتخاب کن.");
 return;
 }
-products.push({name,category,price,icon});
-save();render();
+if(file.size>2*1024*1024){
+alert("حجم عکس باید کمتر از ۲ مگابایت باشد.");
+fileInput.value="";
+return;
+}
+const reader=new FileReader();
+reader.onload=()=>{
+selectedImage=reader.result;
+preview.src=selectedImage;
+preview.hidden=false;
+urlInput.value="";
+};
+reader.readAsDataURL(file);
+});
+
+urlInput.addEventListener("input",()=>{
+if(!urlInput.value.trim())return;
+selectedImage=urlInput.value.trim();
+preview.src=selectedImage;
+preview.hidden=false;
+fileInput.value="";
+});
+
+function save(){
+try{
+localStorage.setItem(KEY,JSON.stringify(products));
+return true;
+}catch(e){
+alert("حافظه مرورگر پر شده است. حجم عکس‌ها را کمتر کن.");
+return false;
+}
+}
+
+function addProduct(){
+const name=document.getElementById("name").value.trim();
+const category=document.getElementById("category").value.trim();
+const price=Number(document.getElementById("price").value);
+if(!name||!category||price<=0){
+alert("نام، دسته‌بندی و قیمت را کامل وارد کن.");
+return;
+}
+products.push({
+name,category,price,
+image:selectedImage
+});
+if(!save()){
+products.pop();
+return;
+}
 document.getElementById("name").value="";
 document.getElementById("category").value="";
 document.getElementById("price").value="";
-document.getElementById("icon").value="";
-document.getElementById("message").textContent="کالا در این مرورگر اضافه شد.";
+fileInput.value="";
+urlInput.value="";
+selectedImage="";
+preview.hidden=true;
+document.getElementById("message").textContent="کالا در این مرورگر ذخیره شد.";
+render();
 }
-function deleteProduct(i){
+
+function removeProduct(i){
 if(confirm("این کالا حذف شود؟")){
-products.splice(i,1);save();render();
+products.splice(i,1);
+if(save())render();
 }
 }
-function editProduct(i){
+
+function editPrice(i){
 let value=prompt("قیمت جدید به تومان:",products[i].price);
 if(value===null)return;
 let price=Number(value);
-if(price>0){products[i].price=price;save();render();}
-else alert("قیمت معتبر وارد کنید.");
+if(price<=0)return alert("قیمت معتبر وارد کن.");
+products[i].price=price;
+if(save())render();
 }
-function saveMinimum(){
-let value=Number(document.getElementById("minimum").value);
-if(value<1){alert("مبلغ معتبر وارد کنید.");return;}
-localStorage.setItem("monsef_minimum",value);
-document.getElementById("settingMessage").textContent="حداقل سفارش در این مرورگر ذخیره شد.";
+
+function render(){
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+<img src="${p.image||''}" alt="" onerror="this.style.display='none'">
+<div class="details">
+<strong>${escapeText(p.name)}</strong><br>
+${escapeText(p.category)}<br>
+${Number(p.price).toLocaleString("fa-IR")} تومان<br>
+<button onclick="editPrice(${i})">تغییر قیمت</button>
+<button class="remove" onclick="removeProduct(${i})">حذف</button>
+</div>
+</div>
+`).join("")||"هنوز کالایی ثبت نشده است.";
 }
-document.getElementById("minimum").value=localStorage.getItem("monsef_minimum")||4000000;
+
+function escapeText(s){
+return String(s).replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+}
 render();
 </script>
 </body>
