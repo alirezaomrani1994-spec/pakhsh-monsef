@@ -4,227 +4,269 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پنل مدیریت پخش منصف</title>
+<title>مدیریت پخش منصف</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f3f6f4;color:#26352c;font-family:Tahoma,Arial}
-header{background:#126b48;color:white;padding:22px}
-main{max-width:750px;margin:auto;padding:16px}
-.card{background:white;padding:17px;border-radius:14px;margin-bottom:15px}
-h2,h3{margin-top:0}
-label{font-size:13px}
-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 14px;font-family:inherit}
-button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:white;font-family:inherit;margin:3px}
-.remove{background:#b53b3b}
-.preview{width:120px;height:120px;object-fit:contain;background:#eef4ef;border-radius:12px;display:block;margin:10px 0}
-.product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
-.product img{width:75px;height:75px;object-fit:contain;background:#f2f5f3;border-radius:9px}
-.details{flex:1;font-size:12px;line-height:2}
-.small{font-size:11px;color:#777;line-height:2}
+body{margin:0;padding:16px;background:#f3f5f7;font-family:tahoma,Arial;color:#222}
+.container{max-width:760px;margin:auto}
+header{background:#087b52;color:white;padding:22px;border-radius:15px;margin-bottom:18px}
+h1{font-size:22px;margin:0 0 8px}
+.card{background:white;padding:18px;border-radius:14px;margin-bottom:16px;box-shadow:0 2px 10px #0000000c}
+h2{font-size:18px;margin-top:0}
+input,select,button{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:9px;font:inherit}
+button{background:#087b52;color:white;border:0;cursor:pointer}
+button:disabled{opacity:.5}
+.secondary{background:#555}
+.danger{background:#bd3434}
+.small{width:auto;padding:8px 12px;margin:3px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.product{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;overflow:auto}
+.product img{width:85px;height:85px;object-fit:cover;border-radius:9px;float:right;margin-left:12px}
+.muted{color:#777;font-size:13px}
+.hidden{display:none!important}
+#message{padding:10px;border-radius:8px;margin:10px 0;background:#eef5f1;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
-
+<div class="container">
 <header>
-<h2>پخش منصف</h2>
-<p>پنل مدیریت کالاها</p>
+<h1>پخش منصف</h1>
+مدیریت محصولات و قیمت‌ها
 </header>
 
-<main>
+<div id="loginBox" class="card">
+<h2>ورود مدیر</h2>
+<input id="email" type="email" placeholder="ایمیل مدیر">
+<input id="password" type="password" placeholder="رمز عبور">
+<button id="loginBtn">ورود به پنل</button>
+</div>
+
+<div id="app" class="hidden">
 <div class="card">
-<h3>افزودن کالای جدید</h3>
-
-<label>نام کالا</label>
-<input id="name" placeholder="مثلاً روغن مایع">
-
-<label>دسته‌بندی</label>
-<input id="category" placeholder="مثلاً روغن و چربی">
-
-<label>قیمت خرید (تومان)</label>
-<input id="buyPrice" type="number" placeholder="قیمت خرید">
-
-<label>قیمت مصرف‌کننده (تومان)</label>
-<input id="sellPrice" type="number" placeholder="قیمت مصرف‌کننده">
-
-<label>انتخاب عکس از گالری</label>
-<input id="file" type="file" accept="image/*">
-
-<p class="small">یا لینک عکس اینترنتی را وارد کن:</p>
-<input id="imageUrl" type="url" placeholder="لینک مستقیم عکس">
-
-<img id="preview" class="preview" alt="پیش‌نمایش عکس" hidden>
-
-<button onclick="addProduct()">ثبت کالا</button>
-<p id="message" class="small"></p>
+<div class="row">
+<strong>پنل مدیریت</strong>
+<button class="secondary" id="logoutBtn">خروج از حساب</button>
+</div>
+<div id="message">آماده مدیریت محصولات</div>
 </div>
 
 <div class="card">
-<h3>محصولات ثبت‌شده</h3>
-<div id="products"></div>
+<h2 id="formTitle">افزودن کالای جدید</h2>
+<input id="name" placeholder="نام کالا">
+<input id="category" placeholder="دسته‌بندی کالا">
+<div class="row">
+<input id="purchase" type="number" min="0" placeholder="قیمت خرید (تومان)">
+<input id="consumer" type="number" min="0" placeholder="قیمت مصرف‌کننده (تومان)">
 </div>
-</main>
+<label>عکس کالا</label>
+<input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+<label>وضعیت کالا</label>
+<select id="available">
+<option value="true">موجود</option>
+<option value="false">ناموجود</option>
+</select>
+<button id="saveBtn">ذخیره کالا</button>
+<button id="cancelBtn" class="secondary hidden">لغو ویرایش</button>
+</div>
+
+<div class="card">
+<h2>فهرست کالاها</h2>
+<button class="secondary" id="refreshBtn">به‌روزرسانی فهرست</button>
+<div id="products">در حال دریافت کالاها...</div>
+</div>
+</div>
+</div>
 
 <script>
-const KEY="monsef_products";
-let products=[];
+const SUPABASE_URL = "https://ppmvwqwbdtavscxfagjb.supabase.co";
+const SUPABASE_KEY = "sb_publishable_zA48gwDkqK_ik11n9-WWclg_zyxeVwhO";
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
-try{
-products=JSON.parse(localStorage.getItem(KEY))||[];
-}catch(e){products=[];}
+const $ = id => document.getElementById(id);
+let editingId = null;
+let currentImage = null;
+let productCache = [];
 
-products=products.map(p=>({
-...p,
-buyPrice:Number(p.buyPrice)||0,
-sellPrice:Number(p.sellPrice)||Number(p.price)||0
-}));
+function message(text){$("message").textContent=text;}
 
-let selectedImage="";
-
-const fileInput=document.getElementById("file");
-const urlInput=document.getElementById("imageUrl");
-const preview=document.getElementById("preview");
-
-function save(){
-try{
-localStorage.setItem(KEY,JSON.stringify(products));
-return true;
-}catch(e){
-alert("حافظه مرورگر پر شده است. حجم عکس‌ها را کمتر کن.");
-return false;
-}
+function escapeHTML(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
 }
 
-function money(n){
-return Number(n).toLocaleString("fa-IR");
+function money(value){
+ return Number(value || 0).toLocaleString("fa-IR")+" تومان";
 }
 
-fileInput.addEventListener("change",()=>{
-const file=fileInput.files[0];
-if(!file)return;
-
-if(!file.type.startsWith("image/")){
-alert("لطفاً عکس انتخاب کن.");
-return;
+function showSession(loggedIn){
+ $("loginBox").classList.toggle("hidden",loggedIn);
+ $("app").classList.toggle("hidden",!loggedIn);
 }
 
-if(file.size>2*1024*1024){
-alert("حجم عکس باید کمتر از ۲ مگابایت باشد.");
-fileInput.value="";
-return;
+async function checkSession(){
+ const {data:{session}}=await db.auth.getSession();
+ showSession(!!session);
+ if(session) await loadProducts();
 }
 
-const reader=new FileReader();
-reader.onload=()=>{
-selectedImage=reader.result;
-preview.src=selectedImage;
-preview.hidden=false;
-urlInput.value="";
+$("loginBtn").onclick=async()=>{
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ if(!email||!password)return alert("ایمیل و رمز عبور را وارد کن.");
+
+ $("loginBtn").disabled=true;
+ const {error}=await db.auth.signInWithPassword({email,password});
+ $("loginBtn").disabled=false;
+
+ if(error)return alert("ورود ناموفق بود: "+error.message);
+ showSession(true);
+ message("با موفقیت وارد شدی.");
+ await loadProducts();
 };
-reader.readAsDataURL(file);
+
+$("logoutBtn").onclick=async()=>{
+ await db.auth.signOut();
+ showSession(false);
+ resetForm();
+};
+
+db.auth.onAuthStateChange((_event,session)=>{
+ showSession(!!session);
 });
 
-urlInput.addEventListener("input",()=>{
-const url=urlInput.value.trim();
-if(!url)return;
-selectedImage=url;
-preview.src=url;
-preview.hidden=false;
-fileInput.value="";
-});
+async function loadProducts(){
+ $("products").textContent="در حال دریافت کالاها...";
+ const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
 
-function addProduct(){
-const name=document.getElementById("name").value.trim();
-const category=document.getElementById("category").value.trim();
-const buyPrice=Number(document.getElementById("buyPrice").value);
-const sellPrice=Number(document.getElementById("sellPrice").value);
+ if(error){
+  $("products").textContent="خطا در دریافت کالاها: "+error.message;
+  return;
+ }
 
-if(!name||!category||buyPrice<=0||sellPrice<=0){
-alert("نام، دسته‌بندی و هر دو قیمت را وارد کن.");
-return;
+ productCache=data||[];
+ if(!productCache.length){
+  $("products").textContent="هنوز کالایی ثبت نشده است.";
+  return;
+ }
+
+ $("products").innerHTML=productCache.map(p=>`
+ <div class="product">
+ ${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="">`:""}
+ <strong>${escapeHTML(p.name)}</strong>
+ <p class="muted">${escapeHTML(p.category||"بدون دسته‌بندی")}</p>
+ <p>قیمت خرید: ${money(p.purchase_price)}</p>
+ <p>قیمت مصرف‌کننده: ${money(p.consumer_price)}</p>
+ <p>${p.is_available?"موجود":"ناموجود"}</p>
+ <button class="small" onclick="editProduct('${p.id}')">ویرایش</button>
+ <button class="small danger" onclick="deleteProduct('${p.id}')">حذف</button>
+ </div>
+ `).join("");
 }
 
-products.push({
-name,
-category,
-buyPrice,
-sellPrice,
-image:selectedImage
-});
+async function uploadPhoto(file){
+ if(!file)return currentImage;
+ if(file.size>2*1024*1024)throw new Error("حجم عکس باید کمتر از ۲ مگابایت باشد.");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))
+  throw new Error("فرمت عکس باید JPG یا PNG یا WEBP باشد.");
 
-if(!save()){
-products.pop();
-return;
+ const ext=file.name.split(".").pop().toLowerCase();
+ const path=Date.now()+"-"+crypto.randomUUID()+"."+ext;
+ const {error}=await db.storage.from("products").upload(path,file,{upsert:false,contentType:file.type});
+ if(error)throw error;
+
+ return db.storage.from("products").getPublicUrl(path).data.publicUrl;
 }
 
-["name","category","buyPrice","sellPrice","imageUrl"].forEach(id=>{
-document.getElementById(id).value="";
-});
+$("saveBtn").onclick=async()=>{
+ const name=$("name").value.trim();
+ const category=$("category").value.trim();
+ const purchase=$("purchase").value;
+ const consumer=$("consumer").value;
+ const file=$("photo").files[0];
 
-fileInput.value="";
-selectedImage="";
-preview.hidden=true;
+ if(!name)return alert("نام کالا را وارد کن.");
+ if(purchase===""||consumer===""||Number(purchase)<0||Number(consumer)<0)
+  return alert("هر دو قیمت را درست وارد کن.");
 
-document.getElementById("message").textContent="کالا ثبت شد.";
-render();
+ $("saveBtn").disabled=true;
+ message("در حال ذخیره کالا...");
+
+ try{
+  const imageUrl=file?await uploadPhoto(file):currentImage;
+  const product={
+   name,
+   category,
+   purchase_price:Number(purchase),
+   consumer_price:Number(consumer),
+   image_url:imageUrl,
+   is_available:$("available").value==="true"
+  };
+
+  let result;
+  if(editingId){
+   result=await db.from("products").update(product).eq("id",editingId);
+  }else{
+   result=await db.from("products").insert(product);
+  }
+
+  if(result.error)throw result.error;
+
+  message("کالا با موفقیت ذخیره شد.");
+  resetForm();
+  await loadProducts();
+ }catch(error){
+  message("خطا: "+error.message);
+ }finally{
+  $("saveBtn").disabled=false;
+ }
+};
+
+window.editProduct=id=>{
+ const p=productCache.find(x=>x.id===id);
+ if(!p)return;
+
+ editingId=id;
+ currentImage=p.image_url;
+ $("name").value=p.name||"";
+ $("category").value=p.category||"";
+ $("purchase").value=p.purchase_price;
+ $("consumer").value=p.consumer_price;
+ $("available").value=String(p.is_available);
+ $("photo").value="";
+ $("formTitle").textContent="ویرایش کالا";
+ $("saveBtn").textContent="ثبت تغییرات";
+ $("cancelBtn").classList.remove("hidden");
+ window.scrollTo({top:0,behavior:"smooth"});
+};
+
+window.deleteProduct=async id=>{
+ if(!confirm("از حذف این کالا مطمئنی؟"))return;
+ const {error}=await db.from("products").delete().eq("id",id);
+ if(error)return alert("خطا در حذف: "+error.message);
+ message("کالا حذف شد.");
+ await loadProducts();
+};
+
+function resetForm(){
+ editingId=null;
+ currentImage=null;
+ $("name").value="";
+ $("category").value="";
+ $("purchase").value="";
+ $("consumer").value="";
+ $("photo").value="";
+ $("available").value="true";
+ $("formTitle").textContent="افزودن کالای جدید";
+ $("saveBtn").textContent="ذخیره کالا";
+ $("cancelBtn").classList.add("hidden");
 }
 
-function editPrices(i){
-const p=products[i];
+$("cancelBtn").onclick=resetForm;
+$("refreshBtn").onclick=loadProducts;
 
-const buy=prompt("قیمت خرید جدید:",p.buyPrice);
-if(buy===null)return;
-
-const sell=prompt("قیمت مصرف‌کننده جدید:",p.sellPrice);
-if(sell===null)return;
-
-const b=Number(buy);
-const s=Number(sell);
-
-if(b<=0||s<=0){
-alert("قیمت معتبر وارد کن.");
-return;
-}
-
-p.buyPrice=b;
-p.sellPrice=s;
-
-if(save())render();
-}
-
-function removeProduct(i){
-if(confirm("این کالا حذف شود؟")){
-products.splice(i,1);
-if(save())render();
-}
-}
-
-function render(){
-document.getElementById("products").innerHTML=
-products.map((p,i)=>`
-<div class="product">
-<img src="${escapeText(p.image||"")}" alt="عکس کالا"
-onerror="this.style.display='none'">
-<div class="details">
-<strong>${escapeText(p.name)}</strong><br>
-دسته‌بندی: ${escapeText(p.category)}<br>
-قیمت خرید: ${money(p.buyPrice)} تومان<br>
-قیمت مصرف‌کننده: ${money(p.sellPrice)} تومان<br>
-<button onclick="editPrices(${i})">ویرایش قیمت‌ها</button>
-<button class="remove" onclick="removeProduct(${i})">حذف کالا</button>
-</div>
-</div>
-`).join("")||"هنوز کالایی ثبت نشده است.";
-}
-
-function escapeText(s){
-return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",
-'"':"&quot;","'":"&#39;"
-}[c]));
-}
-
-save();
-render();
+checkSession();
 </script>
 </body>
 </html>
