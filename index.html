@@ -39,7 +39,32 @@ button{border:0;border-radius:9px;padding:11px;cursor:pointer}
 #message,#trackResult{padding:12px;background:#eef5f1;border-radius:9px;margin:10px 0;display:none;overflow-wrap:anywhere}
 .trackOrder{background:#f8faf9;padding:12px;border-radius:10px;margin-top:12px;line-height:2}
 .trackItem{border-bottom:1px solid #ddd;padding:8px 0}
+.printBtn{width:100%;background:#1769aa;color:white;margin-top:12px;font-weight:bold}
+.invoiceTitle{text-align:center;color:#087b52}
+.invoiceFooter{text-align:center;border-top:1px dashed #aaa;margin-top:18px;padding-top:12px;font-size:12px}
 footer{text-align:center;color:#777;font-size:12px;padding:25px}
+
+@media print{
+ body *{visibility:hidden!important}
+ #trackResult,#trackResult *{visibility:visible!important}
+ #trackResult{
+  display:block!important;
+  position:absolute;
+  top:0;
+  right:0;
+  width:100%;
+  margin:0;
+  padding:0;
+  background:white!important;
+ }
+ .trackOrder{
+  background:white!important;
+  box-shadow:none!important;
+  border:1px solid #ddd;
+  margin:0;
+ }
+ .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -99,7 +124,6 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <button class="trackBtn" id="trackBtn">مشاهده وضعیت سفارش</button>
 <div id="trackResult"></div>
 </section>
-
 </main>
 
 <footer>تمام حقوق متعلق به پخش منصف است</footer>
@@ -112,7 +136,6 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let products=[];
 let cart={};
-
 const $=id=>document.getElementById(id);
 
 function escapeHTML(value){
@@ -139,7 +162,6 @@ async function loadProducts(){
   $("products").textContent="خطا در دریافت کالاها. لطفاً بعداً دوباره تلاش کنید.";
   return;
  }
-
  products=data||[];
  showProducts(products);
 }
@@ -303,7 +325,6 @@ $("trackBtn").onclick=async()=>{
   }
 
   const items=Array.isArray(data.items)?data.items:[];
-
   const itemHTML=items.map(i=>`
    <div class="trackItem">
     <strong>${escapeHTML(i.name)}</strong><br>
@@ -315,16 +336,25 @@ $("trackBtn").onclick=async()=>{
 
   $("trackResult").innerHTML=`
    <div class="trackOrder">
-    <h3>سفارش شماره ${escapeHTML(data.order_number)}</h3>
+    <h2 class="invoiceTitle">پخش منصف</h2>
+    <h3>فاکتور سفارش شماره ${escapeHTML(data.order_number)}</h3>
     <p>نام فروشگاه: ${escapeHTML(data.shop_name)}</p>
-    <p><strong>وضعیت سفارش: ${escapeHTML(data.status)}</strong></p>
-    <p>مبلغ کل: <strong>${money(data.total_amount)}</strong></p>
+    <p>وضعیت سفارش: <strong>${escapeHTML(data.status)}</strong></p>
     <p>تاریخ ثبت: ${new Date(data.created_at).toLocaleString("fa-IR")}</p>
     <hr>
     <strong>اقلام سفارش:</strong>
     ${itemHTML||"اقلامی ثبت نشده است."}
+    <hr>
+    <p>جمع کالاها: <strong>${money(data.total_amount)}</strong></p>
+    <p>هزینه ارسال: <strong>رایگان</strong></p>
+    <p class="total">مبلغ نهایی: ${money(data.total_amount)}</p>
     <p>توضیحات: ${escapeHTML(data.delivery_note||"ندارد")}</p>
+    <div class="invoiceFooter">
+     از خرید شما سپاسگزاریم
+     <br>پخش منصف
+    </div>
    </div>
+   <button class="printBtn no-print" onclick="window.print()">🖨️ چاپ فاکتور</button>
   `;
 
   $("trackResult").style.display="block";
