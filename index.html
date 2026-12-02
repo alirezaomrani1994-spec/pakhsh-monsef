@@ -260,6 +260,7 @@ $("submitBtn").onclick=async()=>{
  const address=$("address").value.trim();
  const delivery=$("delivery").value.trim();
  const note=$("note").value.trim();
+ const deliveryNote=[delivery,note].filter(Boolean).join(" | ");
 
  if(!Object.keys(cart).length)return alert("سبد خرید خالی است.");
  if(!shop||shop.length<2)return alert("نام سوپرمارکت را وارد کن.");
@@ -273,6 +274,8 @@ $("submitBtn").onclick=async()=>{
   quantity
  }));
 
+ const orderTotal=getTotal();
+
  $("submitBtn").disabled=true;
  $("submitBtn").textContent="در حال ثبت سفارش...";
 
@@ -281,11 +284,34 @@ $("submitBtn").onclick=async()=>{
    p_shop_name:shop,
    p_phone:phone,
    p_address:address,
-   p_delivery_note:[delivery,note].filter(Boolean).join(" | "),
+   p_delivery_note:deliveryNote,
    p_items:items
   });
 
   if(error)throw error;
+
+  // ارسال اعلان سفارش به ربات تلگرام
+  try{
+   const {error:telegramError}=await db.functions.invoke(
+    "telegram-order-notify",
+    {
+     body:{
+      order_number:data,
+      shop_name:shop,
+      phone:phone,
+      address:address,
+      total_amount:orderTotal,
+      delivery_note:deliveryNote
+     }
+    }
+   );
+
+   if(telegramError){
+    console.error("Telegram notification error:",telegramError);
+   }
+  }catch(telegramError){
+   console.error("Telegram notification error:",telegramError);
+  }
 
   cart={};
   renderCart();
@@ -296,6 +322,7 @@ $("submitBtn").onclick=async()=>{
   $("delivery").value="";
   $("note").value="";
   window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
+
  }catch(error){
   alert("ثبت سفارش انجام نشد: "+error.message);
  }finally{
