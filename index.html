@@ -4,437 +4,441 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>پخش منصف | سفارش عمده</title>
+<title>پخش منصف | پخش مواد غذایی و مصرفی</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f4f6f5;color:#222;font-family:tahoma,Arial}
-header{background:#087b52;color:white;padding:20px 14px;text-align:center}
-header h1{margin:0 0 8px;font-size:25px}
-header p{margin:0;font-size:13px}
-.banner{background:#e5f5ec;color:#087b52;text-align:center;padding:12px;font-weight:bold}
-.container{max-width:950px;margin:auto;padding:14px}
-input,textarea,button{font:inherit}
-.search{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:12px 0}
-#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
-.product,.cart,.checkout,.tracking{background:white;border-radius:13px;padding:13px;box-shadow:0 2px 8px #0000000c}
-.product img{width:100%;height:140px;object-fit:contain;background:#fafafa;border-radius:9px}
-.product h3{font-size:15px;line-height:1.7;min-height:42px}
-.price{font-size:13px;line-height:2}
-.buy{color:#087b52;font-weight:bold}
-.status{font-size:12px;color:#087b52}
-.unavailable{color:#c62828}
-button{border:0;border-radius:9px;padding:11px;cursor:pointer}
-.add{width:100%;background:#087b52;color:white;margin-top:8px}
-.add:disabled{background:#aaa}
-.cart{margin-top:20px}
-.cart-item{border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
-.qty button{background:#e8f3ed;color:#087b52;padding:7px 12px}
-.remove{background:#fee;color:#b22;padding:7px}
-.checkout,.tracking{margin-top:15px}
-.checkout input,.checkout textarea,.tracking input{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:9px}
-.checkout textarea{min-height:75px}
-.submit,.trackBtn{width:100%;background:#087b52;color:white;font-weight:bold;margin-top:8px}
-.total{font-size:18px;font-weight:bold;color:#087b52}
-.note{font-size:12px;color:#777;line-height:1.8}
-#message,#trackResult{padding:12px;background:#eef5f1;border-radius:9px;margin:10px 0;display:none;overflow-wrap:anywhere}
-.trackOrder{background:#fff;padding:15px;border:1px solid #ddd;border-radius:10px;margin-top:12px;line-height:2}
-.printBtn{width:100%;background:#1769aa;color:white;margin-top:12px;font-weight:bold}
-.invoiceTitle{text-align:center;color:#087b52}
-.invoiceFooter{text-align:center;border-top:1px dashed #aaa;margin-top:18px;padding-top:12px;font-size:12px}
-.invoiceTable{width:100%;border-collapse:collapse;text-align:center;font-size:12px;margin-top:12px}
-.invoiceTable th,.invoiceTable td{border:1px solid #bbb;padding:8px}
-.invoiceTable th{background:#e5f5ec}
-footer{text-align:center;color:#777;font-size:12px;padding:25px}
-
-@media(max-width:550px){
- .invoiceTable{font-size:10px}
- .invoiceTable th,.invoiceTable td{padding:5px 3px}
-}
-
+body{margin:0;background:#f5f6fb;color:#222;font-family:tahoma,Arial;padding-bottom:95px}
+button,input,textarea{font-family:inherit}
+header{background:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px #0001;position:sticky;top:0;z-index:10}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-icon{font-size:40px}
+.logo-title{font-size:26px;font-weight:bold;color:#087c4b}
+.logo-sub{font-size:12px;margin-top:5px}
+.menu{font-size:28px;color:#087b4d;border:0;background:none}
+.banner{margin:16px;border-radius:22px;background:linear-gradient(100deg,#168b42,#006b40);color:white;padding:23px 10px;text-align:center;font-size:19px;font-weight:bold}
+.banner span{color:#ffdf22}
+.section{padding:8px 16px;margin-top:12px}
+.section-title{font-size:20px;font-weight:bold;margin:8px 0 16px}
+.categories{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cat{background:white;border-radius:18px;box-shadow:0 3px 12px #0001;padding:12px 8px;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;border:1px solid #eee}
+.cat .emoji{font-size:45px;margin-bottom:10px}
+.cat strong{font-size:14px;text-align:center}
+.cat .arrow{position:absolute;left:10px;bottom:10px;background:#07834e;color:white;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}
+.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.product{background:white;border-radius:17px;overflow:hidden;box-shadow:0 3px 12px #0001;padding:10px;position:relative}
+.product img{width:100%;height:120px;object-fit:contain;background:#fff;border-radius:12px}
+.product h3{font-size:14px;margin:9px 0;line-height:1.8}
+.price{font-size:12px;line-height:2}
+.price b{color:#087b4d}
+.consumer{color:#555}
+.add{width:100%;border:0;background:#087b4d;color:white;padding:10px;border-radius:11px;margin-top:8px;font-size:13px}
+.feature-tag{position:absolute;top:12px;right:12px;background:#ed1c24;color:white;padding:5px 9px;border-radius:20px;font-size:11px;z-index:2}
+input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;background:white;font-size:14px;margin:6px 0}
+textarea{min-height:75px;resize:vertical}
+.primary{background:#087b4d;color:white;border:0;border-radius:12px;padding:13px;width:100%;font-size:15px;margin-top:10px}
+.secondary{background:#eee;color:#333;border:0;border-radius:12px;padding:12px;width:100%;margin-top:8px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -4px 18px #0002;border-radius:24px 24px 0 0;display:grid;grid-template-columns:repeat(4,1fr);z-index:20;padding:9px 4px max(12px,env(safe-area-inset-bottom))}
+.nav{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#333;position:relative}
+.nav .ico{font-size:29px}
+.nav.active{font-weight:bold}
+.count{position:absolute;top:-3px;right:calc(50% - 28px);background:#e71925;color:white;border-radius:20px;padding:2px 7px;font-size:11px}
+.page{display:none}
+.page.active{display:block}
+.panel{background:white;border-radius:17px;padding:16px;margin:14px 16px;box-shadow:0 3px 12px #0001}
+.muted{text-align:center;color:#888;padding:22px 8px}
+.qty{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:8px}
+.qty button{border:0;background:#e8f5ee;color:#087b4d;border-radius:8px;width:30px;height:30px;font-size:20px}
+.cart-row{border-bottom:1px solid #eee;padding:12px 0}
+.total{font-size:18px;font-weight:bold;color:#087b4d;margin-top:15px}
+.result{background:#f4f8f5;padding:14px;border-radius:12px;line-height:2;margin-top:12px}
+.invoice{background:white;padding:15px;border:1px solid #ddd;border-radius:12px;margin-top:15px}
+.invoice table{width:100%;border-collapse:collapse;font-size:11px}
+.invoice th,.invoice td{border:1px solid #ddd;padding:6px;text-align:center}
+.invoice h3{text-align:center}
+.hidden{display:none!important}
+.success-overlay{position:fixed;inset:0;background:#0009;z-index:100;display:none;align-items:center;justify-content:center;padding:18px}
+.success-card{background:white;border-radius:24px;padding:24px 18px;width:100%;max-width:380px;text-align:center;box-shadow:0 10px 40px #0003}
+.success-icon{font-size:58px}
+.success-card h2{color:#087b4d}
+.success-card p{line-height:2;font-size:14px}
+.success-number{background:#eaf7ef;border:2px dashed #07834e;border-radius:16px;padding:18px 8px;margin:18px 0;color:#087b4d;font-size:30px;font-weight:bold;direction:ltr}
 @media print{
- @page{size:auto;margin:10mm}
- body *{visibility:hidden!important}
- #trackResult,#trackResult *{visibility:visible!important}
- #trackResult{
-  display:block!important;
-  position:absolute;
-  top:0;
-  right:0;
-  width:100%;
-  margin:0;
-  padding:0;
-  background:white!important;
- }
- .trackOrder{
-  background:white!important;
-  box-shadow:none!important;
-  border:none!important;
-  margin:0;
-  padding:8px;
- }
- .no-print{display:none!important}
+ body{background:white;padding:0}
+ header,.banner,.bottom,.no-print{display:none!important}
+ body *{visibility:hidden}
+ #invoiceArea,#invoiceArea *{visibility:visible}
+ #invoiceArea{position:absolute;top:0;right:0;width:100%;margin:0;padding:0}
+ #invoiceArea .invoice{border:0}
 }
 </style>
 </head>
 <body>
 
 <header>
-<h1>پخش منصف</h1>
-<p>پخش عمده مواد غذایی و مصرفی فروشگاه‌ها</p>
+ <div class="logo">
+  <div class="logo-icon">🛒</div>
+  <div>
+   <div class="logo-title">پخش منصف</div>
+   <div class="logo-sub">پخش مواد غذایی و مصرفی</div>
+  </div>
+ </div>
+ <button class="menu" onclick="showMenu()">☰</button>
 </header>
 
-<div class="banner">ارسال تمام سفارش‌ها رایگان است</div>
+<div class="banner">🚚 ارسال تمام سفارش‌ها <span>رایگان</span> است</div>
 
-<main class="container">
-<h2>فهرست کالاها</h2>
-<input id="search" class="search" placeholder="جستجوی نام کالا یا دسته‌بندی...">
-<div id="products">در حال دریافت کالاها...</div>
-
-<section class="cart">
-<h2>🛒 سبد خرید</h2>
-<div id="cartItems">سبد خرید شما خالی است.</div>
-<p class="total">جمع کل: <span id="total">۰ تومان</span></p>
-<p class="note">حداقل مبلغ سفارش: ۴,۰۰۰,۰۰۰ تومان</p>
+<section id="categoryPage" class="page active">
+ <div class="section">
+  <div class="section-title">🟩 دسته‌بندی کالاها</div>
+  <div class="categories">
+   <button class="cat" onclick="chooseCategory('کنسرو و غذای آماده')"><span class="emoji">🥫</span><strong>کنسرو و غذای آماده</strong><span class="arrow">›</span></button>
+   <button class="cat" onclick="chooseCategory('کالای اساسی')"><span class="emoji">🥛</span><strong>کالای اساسی</strong><span class="arrow">›</span></button>
+   <button class="cat" onclick="chooseCategory('نوشیدنی')"><span class="emoji">🥤</span><strong>نوشیدنی</strong><span class="arrow">›</span></button>
+   <button class="cat" onclick="chooseCategory('شوینده و بهداشتی')"><span class="emoji">🧴</span><strong>شوینده و بهداشتی</strong><span class="arrow">›</span></button>
+   <button class="cat" onclick="chooseCategory('شیرینی و تنقلات')"><span class="emoji">🍪</span><strong>شیرینی و تنقلات</strong><span class="arrow">›</span></button>
+   <button class="cat" onclick="chooseCategory('چاشنی و مخلفات')"><span class="emoji">🍚</span><strong>چاشنی و مخلفات</strong><span class="arrow">›</span></button>
+  </div>
+ </div>
+ <div class="section">
+  <div class="section-title">⭐ محصولات ویژه</div>
+  <div id="featuredProducts" class="products"><div class="muted">در حال دریافت...</div></div>
+ </div>
+ <div class="section">
+  <div class="section-title" id="allTitle">🛍️ همه محصولات</div>
+  <div id="allProducts" class="products"><div class="muted">در حال دریافت کالاها...</div></div>
+ </div>
 </section>
 
-<section class="checkout">
-<h2>ثبت سفارش</h2>
-<div id="message"></div>
-
-<label>نام سوپرمارکت</label>
-<input id="shop" placeholder="مثلاً سوپرمارکت بهار">
-
-<label>شماره موبایل</label>
-<input id="phone" type="tel" inputmode="tel" placeholder="مثلاً 09123456789">
-
-<label>آدرس کامل فروشگاه</label>
-<textarea id="address" placeholder="استان، شهر، خیابان، پلاک و نشانی دقیق"></textarea>
-
-<label>زمان پیشنهادی تحویل (اختیاری)</label>
-<input id="delivery" placeholder="مثلاً فردا ساعت ۱۰ تا ۱۲">
-
-<label>توضیحات سفارش (اختیاری)</label>
-<textarea id="note" placeholder="توضیحات تکمیلی..."></textarea>
-
-<button class="submit" id="submitBtn">ثبت نهایی سفارش</button>
-<p class="note">سفارش شما ابتدا بررسی می‌شود و پس از تأیید، برای تهیه و ارسال هماهنگی انجام خواهد شد.</p>
+<section id="searchPage" class="page">
+ <div class="section">
+  <div class="section-title">🔎 جستجوی کالا</div>
+  <input id="searchInput" placeholder="نام کالا را وارد کنید..." oninput="searchProducts()">
+  <div id="searchResults" class="products"></div>
+ </div>
 </section>
 
-<section class="tracking">
-<h2>🔎 پیگیری سفارش</h2>
-<p class="note">شماره سفارش و شماره موبایلی که هنگام ثبت سفارش وارد کردی را بنویس.</p>
-
-<label>شماره سفارش</label>
-<input id="trackNumber" type="number" min="1" placeholder="مثلاً ۱">
-
-<label>شماره موبایل</label>
-<input id="trackPhone" type="tel" inputmode="tel" placeholder="مثلاً 09123456789">
-
-<button class="trackBtn" id="trackBtn">مشاهده وضعیت سفارش</button>
-<div id="trackResult"></div>
+<section id="cartPage" class="page">
+ <div class="section">
+  <div class="section-title">🛒 سبد خرید شما</div>
+  <div class="panel">
+   <div id="cartItems"></div>
+   <div id="cartTotal" class="total">جمع کل: ۰ تومان</div>
+   <p style="font-size:12px;color:#777">حداقل سفارش ۴ میلیون تومان است. ارسال رایگان.</p>
+   <button class="primary" onclick="checkout()">ادامه و ثبت سفارش</button>
+  </div>
+  <div id="checkoutBox" class="panel hidden">
+   <h3>اطلاعات تحویل سفارش</h3>
+   <input id="shopName" placeholder="نام فروشگاه / خریدار">
+   <input id="phone" placeholder="شماره موبایل" type="tel">
+   <textarea id="address" placeholder="آدرس کامل فروشگاه"></textarea>
+   <textarea id="deliveryNote" placeholder="زمان پیشنهادی تحویل یا توضیحات"></textarea>
+   <button class="primary" id="submitButton" onclick="submitOrder()">ثبت نهایی سفارش</button>
+   <div id="orderMessage"></div>
+  </div>
+ </div>
 </section>
-</main>
 
-<footer>تمام حقوق متعلق به پخش منصف است</footer>
+<section id="trackPage" class="page">
+ <div class="section">
+  <div class="section-title">📋 پیگیری سفارش</div>
+  <div class="panel no-print">
+   <p>شماره سفارش و موبایل خود را وارد کنید.</p>
+   <input id="trackNumber" placeholder="شماره سفارش" inputmode="numeric">
+   <input id="trackPhone" placeholder="شماره موبایل" type="tel">
+   <button class="primary" onclick="trackOrder()">پیگیری سفارش</button>
+   <div id="trackResult"></div>
+  </div>
+  <div id="invoiceArea" class="section"></div>
+ </div>
+</section>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="successOverlay" class="success-overlay">
+ <div class="success-card">
+  <div class="success-icon">🎉</div>
+  <h2>سفارش شما ثبت شد!</h2>
+  <p>از خرید شما سپاسگزاریم.</p>
+  <p>کد پیگیری سفارش شما:</p>
+  <div id="successOrderNumber" class="success-number"></div>
+  <p>این شماره را نگه دارید و برای پیگیری سفارش از آن استفاده کنید.</p>
+  <p>📸 می‌توانید از همین صفحه اسکرین‌شات بگیرید.</p>
+  <button class="primary" onclick="closeSuccessAndTrack()">پیگیری سفارش</button>
+  <button class="secondary" onclick="closeSuccess()">بستن</button>
+ </div>
+</div>
+
+<nav class="bottom">
+ <button class="nav active" id="navCategory" onclick="goPage('categoryPage','navCategory')"><span class="ico" style="color:#087bff">▦</span>دسته‌بندی</button>
+ <button class="nav" id="navSearch" onclick="goPage('searchPage','navSearch')"><span class="ico" style="color:#ef8b00">⌕</span>جستجو</button>
+ <button class="nav" id="navCart" onclick="goPage('cartPage','navCart')"><span class="ico" style="color:#07894c">🛒</span><span id="cartCount" class="count hidden">0</span>سبد خرید</button>
+ <button class="nav" id="navTrack" onclick="goPage('trackPage','navTrack')"><span class="ico" style="color:#8b20c5">☑</span>پیگیری</button>
+</nav>
+
 <script>
 const SUPABASE_URL="https://ppmvwqwbdtavscxfagjb.supabase.co";
 const SUPABASE_KEY="sb_publishable_zA48gwDkqK_ik11n9-Wclg_zyxeVwhO";
-const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const MIN_ORDER=4000000;
 
 let products=[];
-let cart={};
-const $=id=>document.getElementById(id);
+let cart=[];
 
-function escapeHTML(value){
- return String(value??"").replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
- }[c]));
+const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
+
+function escapeHtml(v){
+ return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 }
 
-function money(value){
- return Number(value||0).toLocaleString("fa-IR")+" تومان";
+function goPage(page,nav){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelectorAll(".nav").forEach(n=>n.classList.remove("active"));
+ document.getElementById(nav).classList.add("active");
+ if(page==="cartPage")renderCart();
+ window.scrollTo(0,0);
 }
 
-function showMessage(text){
- $("message").style.display="block";
- $("message").textContent=text;
+function showMenu(){
+ alert("پخش منصف\nپخش مواد غذایی و مصرفی\nارسال تمام سفارش‌ها رایگان است.");
 }
 
 async function loadProducts(){
- const {data,error}=await db.from("products")
- .select("id,name,category,purchase_price,consumer_price,image_url,is_available")
- .order("created_at",{ascending:false});
-
+ const {data,error}=await db.from("products").select("*").eq("is_available",true).order("created_at",{ascending:false});
  if(error){
-  $("products").textContent="خطا در دریافت کالاها. لطفاً بعداً دوباره تلاش کنید.";
+  document.getElementById("allProducts").innerHTML='<div class="muted">خطا در دریافت کالاها. صفحه را دوباره بارگذاری کنید.</div>';
   return;
  }
  products=data||[];
- showProducts(products);
+ renderProducts();
 }
 
-function showProducts(list){
- if(!list.length){
-  $("products").innerHTML="کالایی پیدا نشد.";
-  return;
- }
-
- $("products").innerHTML=list.map(p=>`
- <article class="product">
- ${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}">`:""}
- <h3>${escapeHTML(p.name)}</h3>
- <div class="price">${escapeHTML(p.category||"")}</div>
- <div class="price buy">قیمت خرید: ${money(p.purchase_price)}</div>
- <div class="price">قیمت مصرف‌کننده: ${money(p.consumer_price)}</div>
- <div class="${p.is_available?"status":"status unavailable"}">${p.is_available?"موجود":"ناموجود"}</div>
- <button class="add" ${p.is_available?"":"disabled"} onclick="addToCart('${p.id}')">
- ${p.is_available?"افزودن به سبد خرید":"ناموجود"}
- </button>
- </article>
- `).join("");
+function productCard(p){
+ const img=p.image_url||"";
+ return `<div class="product">
+ ${p.is_featured?'<span class="feature-tag">⭐ ویژه</span>':''}
+ <img src="${escapeHtml(img)}" onerror="this.style.display='none'" alt="">
+ <h3>${escapeHtml(p.name)}</h3>
+ <div class="price"><b>قیمت خرید:</b> ${money(p.purchase_price)}</div>
+ <div class="price consumer">قیمت مصرف‌کننده: ${money(p.consumer_price)}</div>
+ <button class="add" onclick="addToCart('${p.id}')">افزودن به سبد خرید</button>
+ </div>`;
 }
 
-window.addToCart=id=>{
+function renderProducts(){
+ const featured=products.filter(p=>p.is_featured);
+ document.getElementById("featuredProducts").innerHTML=featured.length?featured.map(productCard).join(""):'<div class="muted">هنوز محصول ویژه‌ای انتخاب نشده است.</div>';
+ document.getElementById("allProducts").innerHTML=products.length?products.map(productCard).join(""):'<div class="muted">هنوز کالایی ثبت نشده است.</div>';
+}
+
+function chooseCategory(cat){
+ const matched=products.filter(p=>(p.category||"").includes(cat));
+ document.getElementById("allTitle").textContent="کالاهای "+cat;
+ document.getElementById("allProducts").innerHTML=matched.length?matched.map(productCard).join(""):'<div class="muted">در این دسته هنوز کالایی ثبت نشده است.</div>';
+ document.getElementById("allProducts").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function searchProducts(){
+ const q=document.getElementById("searchInput").value.trim().toLowerCase();
+ const found=products.filter(p=>(p.name||"").toLowerCase().includes(q)||(p.category||"").toLowerCase().includes(q));
+ document.getElementById("searchResults").innerHTML=found.length?found.map(productCard).join(""):'<div class="muted">کالایی پیدا نشد.</div>';
+}
+
+function addToCart(id){
  const p=products.find(x=>x.id===id);
- if(!p||!p.is_available)return;
- cart[id]=(cart[id]||0)+1;
+ if(!p)return;
+ const item=cart.find(x=>x.id===id);
+ if(item)item.quantity++;
+ else cart.push({id:p.id,name:p.name,price:Number(p.purchase_price),quantity:1});
+ updateCartCount();
  renderCart();
-};
+}
 
-window.changeQty=(id,change)=>{
- const next=(cart[id]||0)+change;
- if(next<=0)delete cart[id];
- else cart[id]=next;
- renderCart();
-};
-
-window.removeItem=id=>{
- delete cart[id];
- renderCart();
-};
-
-function getTotal(){
- return Object.entries(cart).reduce((sum,[id,qty])=>{
- const p=products.find(x=>x.id===id);
- return sum+(p?Number(p.purchase_price)*qty:0);
- },0);
+function updateCartCount(){
+ const count=cart.reduce((s,x)=>s+x.quantity,0);
+ const el=document.getElementById("cartCount");
+ el.textContent=count.toLocaleString("fa-IR");
+ el.classList.toggle("hidden",count===0);
 }
 
 function renderCart(){
- const entries=Object.entries(cart);
- if(!entries.length){
-  $("cartItems").textContent="سبد خرید شما خالی است.";
+ const box=document.getElementById("cartItems");
+ if(!cart.length){
+  box.innerHTML='<div class="muted">سبد خرید شما خالی است.</div>';
  }else{
-  $("cartItems").innerHTML=entries.map(([id,qty])=>{
-   const p=products.find(x=>x.id===id);
-   if(!p)return "";
-   return `
-   <div class="cart-item">
-    <div><strong>${escapeHTML(p.name)}</strong><br>
-    <small>${money(p.purchase_price)} × ${qty}</small></div>
-    <div class="qty">
-     <button onclick="changeQty('${id}',1)">+</button>
-     <strong>${qty}</strong>
-     <button onclick="changeQty('${id}',-1)">−</button>
-     <button class="remove" onclick="removeItem('${id}')">×</button>
-    </div>
-   </div>`;
-  }).join("");
+  box.innerHTML=cart.map((x,i)=>`
+  <div class="cart-row">
+   <b>${escapeHtml(x.name)}</b>
+   <div>${money(x.price)} × ${x.quantity.toLocaleString("fa-IR")}</div>
+   <div class="qty">
+    <button onclick="changeQty(${i},1)">+</button>
+    <b>${x.quantity.toLocaleString("fa-IR")}</b>
+    <button onclick="changeQty(${i},-1)">−</button>
+    <button onclick="removeItem(${i})" style="background:#ffeded;color:#d00">×</button>
+   </div>
+  </div>`).join("");
  }
- $("total").textContent=money(getTotal());
+ const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ document.getElementById("cartTotal").textContent="جمع کل: "+money(total);
 }
 
-$("search").addEventListener("input",function(){
- const q=this.value.trim().toLowerCase();
- showProducts(products.filter(p=>
-  (p.name||"").toLowerCase().includes(q)||
-  (p.category||"").toLowerCase().includes(q)
- ));
-});
+function changeQty(i,n){
+ cart[i].quantity+=n;
+ if(cart[i].quantity<=0)cart.splice(i,1);
+ updateCartCount();
+ renderCart();
+}
 
-$("submitBtn").onclick=async()=>{
- const shop=$("shop").value.trim();
- const phone=$("phone").value.trim();
- const address=$("address").value.trim();
- const delivery=$("delivery").value.trim();
- const note=$("note").value.trim();
- const deliveryNote=[delivery,note].filter(Boolean).join(" | ");
+function removeItem(i){
+ cart.splice(i,1);
+ updateCartCount();
+ renderCart();
+}
 
- if(!Object.keys(cart).length)return alert("سبد خرید خالی است.");
- if(!shop||shop.length<2)return alert("نام سوپرمارکت را وارد کن.");
- if(!/^(\+98|0)?9\d{9}$/.test(phone.replace(/[\s-]/g,"")))
-  return alert("شماره موبایل معتبر وارد کن.");
- if(!address||address.length<5)return alert("آدرس کامل را وارد کن.");
- if(getTotal()<4000000)return alert("حداقل مبلغ سفارش ۴ میلیون تومان است.");
+function checkout(){
+ if(!cart.length){alert("سبد خرید خالی است.");return;}
+ const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+ if(total<MIN_ORDER){
+  alert("حداقل مبلغ سفارش ۴ میلیون تومان است. مبلغ فعلی: "+money(total));
+  return;
+ }
+ document.getElementById("checkoutBox").classList.remove("hidden");
+ document.getElementById("checkoutBox").scrollIntoView({behavior:"smooth"});
+}
 
- const items=Object.entries(cart).map(([id,quantity])=>({
-  product_id:id,
-  quantity
+async function submitOrder(){
+ const shop=document.getElementById("shopName").value.trim();
+ const phone=document.getElementById("phone").value.trim();
+ const address=document.getElementById("address").value.trim();
+ const note=document.getElementById("deliveryNote").value.trim();
+ const msg=document.getElementById("orderMessage");
+ const button=document.getElementById("submitButton");
+ const total=cart.reduce((s,x)=>s+x.price*x.quantity,0);
+
+ if(!cart.length){alert("سبد خرید خالی است.");return;}
+ if(total<MIN_ORDER){
+  alert("ثبت سفارش کمتر از ۴ میلیون تومان امکان‌پذیر نیست.");
+  return;
+ }
+ if(!shop||!phone||!address){
+  alert("لطفاً نام فروشگاه، موبایل و آدرس را کامل کنید.");
+  return;
+ }
+
+ button.disabled=true;
+ button.textContent="در حال ثبت سفارش...";
+ msg.textContent="لطفاً صبر کنید...";
+
+ const items=cart.map(x=>({
+  product_id:x.id,
+  product_name:x.name,
+  quantity:x.quantity,
+  unit_price:x.price
  }));
 
- const orderTotal=getTotal();
+ const {data,error}=await db.rpc("submit_public_order",{
+  p_shop_name:shop,
+  p_phone:phone,
+  p_address:address,
+  p_delivery_note:note,
+  p_items:items
+ });
 
- $("submitBtn").disabled=true;
- $("submitBtn").textContent="در حال ثبت سفارش...";
+ button.disabled=false;
+ button.textContent="ثبت نهایی سفارش";
 
- try{
-  const {data,error}=await db.rpc("submit_public_order",{
-   p_shop_name:shop,
-   p_phone:phone,
-   p_address:address,
-   p_delivery_note:deliveryNote,
-   p_items:items
-  });
-
-  if(error)throw error;
-
-  // ارسال اعلان سفارش به ربات تلگرام
-  try{
-   const {error:telegramError}=await db.functions.invoke(
-    "telegram-order-notify",
-    {
-     body:{
-      order_number:data,
-      shop_name:shop,
-      phone:phone,
-      address:address,
-      total_amount:orderTotal,
-      delivery_note:deliveryNote
-     }
-    }
-   );
-
-   if(telegramError){
-    console.error("Telegram notification error:",telegramError);
-   }
-  }catch(telegramError){
-   console.error("Telegram notification error:",telegramError);
-  }
-
-  cart={};
-  renderCart();
-  showMessage("سفارش شما با موفقیت ثبت شد. شماره سفارش: "+data);
-  $("shop").value="";
-  $("phone").value="";
-  $("address").value="";
-  $("delivery").value="";
-  $("note").value="";
-  window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"});
-
- }catch(error){
-  alert("ثبت سفارش انجام نشد: "+error.message);
- }finally{
-  $("submitBtn").disabled=false;
-  $("submitBtn").textContent="ثبت نهایی سفارش";
+ if(error){
+  msg.textContent="ثبت سفارش انجام نشد: "+error.message;
+  return;
  }
-};
 
-// پیگیری سفارش و نمایش فاکتور
-$("trackBtn").onclick=async()=>{
- const orderNumber=Number($("trackNumber").value);
- const phone=$("trackPhone").value.trim();
+ const orderNumber=data;
+ cart=[];
+ updateCartCount();
+ renderCart();
+ document.getElementById("checkoutBox").classList.add("hidden");
+ document.getElementById("successOrderNumber").textContent=String(orderNumber);
+ document.getElementById("trackNumber").value=orderNumber;
+ document.getElementById("trackPhone").value=phone;
+ document.getElementById("successOverlay").style.display="flex";
+}
 
- if(!Number.isInteger(orderNumber)||orderNumber<=0)
-  return alert("شماره سفارش را درست وارد کن.");
+function closeSuccess(){
+ document.getElementById("successOverlay").style.display="none";
+}
 
- if(!/^(\+98|0)?9\d{9}$/.test(phone.replace(/[\s-]/g,"")))
-  return alert("شماره موبایل معتبر وارد کن.");
+function closeSuccessAndTrack(){
+ closeSuccess();
+ goPage("trackPage","navTrack");
+ trackOrder();
+}
 
- $("trackBtn").disabled=true;
- $("trackBtn").textContent="در حال جستجو...";
- $("trackResult").style.display="none";
+async function trackOrder(){
+ const number=document.getElementById("trackNumber").value.trim();
+ const phone=document.getElementById("trackPhone").value.trim();
+ const result=document.getElementById("trackResult");
+ const invoice=document.getElementById("invoiceArea");
+ invoice.innerHTML="";
 
- try{
-  const {data,error}=await db.rpc("track_public_order",{
-   p_order_number:orderNumber,
-   p_phone:phone
-  });
-
-  if(error)throw error;
-
-  if(!data){
-   $("trackResult").textContent="سفارشی با این شماره سفارش و موبایل پیدا نشد.";
-   $("trackResult").style.display="block";
-   return;
-  }
-
-  const items=Array.isArray(data.items)?data.items:[];
-
-  const itemHTML=items.length?`
-  <table class="invoiceTable">
-   <thead>
-    <tr>
-     <th>ردیف</th>
-     <th>شرح کالا</th>
-     <th>تعداد</th>
-     <th>قیمت واحد</th>
-     <th>جمع</th>
-    </tr>
-   </thead>
-   <tbody>
-    ${items.map((i,index)=>`
-    <tr>
-     <td>${(index+1).toLocaleString("fa-IR")}</td>
-     <td>${escapeHTML(i.name)}</td>
-     <td>${Number(i.quantity).toLocaleString("fa-IR")}</td>
-     <td>${money(i.unit_price)}</td>
-     <td>${money(Number(i.quantity)*Number(i.unit_price))}</td>
-    </tr>
-    `).join("")}
-   </tbody>
-  </table>`:"اقلامی ثبت نشده است.";
-
-  $("trackResult").innerHTML=`
-   <div class="trackOrder">
-    <h2 class="invoiceTitle">پخش منصف</h2>
-    <p style="text-align:center">فاکتور فروش عمده</p>
-    <p style="text-align:center"><strong>شماره فاکتور: ${escapeHTML(data.order_number)}</strong></p>
-    <hr>
-
-    <h3>مشخصات فروشنده</h3>
-    <p>نام فروشگاه: پخش منصف</p>
-    <p>شماره تماس: 09129543605</p>
-
-    <hr>
-    <h3>مشخصات خریدار</h3>
-    <p>نام فروشگاه: ${escapeHTML(data.shop_name)}</p>
-    <p>شماره تماس: ${escapeHTML(data.phone)}</p>
-    <p>آدرس: ${escapeHTML(data.address)}</p>
-
-    <hr>
-    <p>تاریخ فاکتور: ${new Date(data.created_at).toLocaleString("fa-IR")}</p>
-    <p>وضعیت سفارش: <strong>${escapeHTML(data.status)}</strong></p>
-
-    <h3>جزئیات کالاها</h3>
-    <div style="overflow-x:auto">${itemHTML}</div>
-
-    <hr>
-    <p>جمع کالاها: <strong>${money(data.total_amount)}</strong></p>
-    <p>هزینه ارسال: <strong>رایگان</strong></p>
-    <p class="total">مبلغ نهایی: ${money(data.total_amount)}</p>
-    <p>توضیحات: ${escapeHTML(data.delivery_note||"ندارد")}</p>
-
-    <div class="invoiceFooter">
-     از خرید شما سپاسگزاریم
-     <br>پخش منصف
-     <br>09129543605
-    </div>
-   </div>
-   <button class="printBtn no-print" onclick="window.print()">🖨️ چاپ فاکتور</button>
-  `;
-
-  $("trackResult").style.display="block";
-
- }catch(error){
-  $("trackResult").textContent="خطا در پیگیری سفارش: "+error.message;
-  $("trackResult").style.display="block";
- }finally{
-  $("trackBtn").disabled=false;
-  $("trackBtn").textContent="مشاهده وضعیت سفارش";
+ if(!number||!phone){
+  alert("شماره سفارش و موبایل را وارد کنید.");
+  return;
  }
-};
+
+ result.textContent="در حال جستجوی سفارش...";
+ const {data,error}=await db.rpc("track_public_order",{
+  p_order_number:Number(number),
+  p_phone:phone
+ });
+
+ if(error||!data||!data.order_number){
+  result.innerHTML='<div class="result">سفارشی با این شماره و موبایل پیدا نشد.</div>';
+  return;
+ }
+
+ const order=Array.isArray(data)?data[0]:data;
+ result.innerHTML=`<div class="result">
+ <b>شماره سفارش:</b> ${escapeHtml(order.order_number)}<br>
+ <b>نام فروشگاه:</b> ${escapeHtml(order.shop_name)}<br>
+ <b>وضعیت سفارش:</b> <b style="color:#087b4d">${escapeHtml(order.status)}</b><br>
+ <b>مبلغ سفارش:</b> ${money(order.total_amount)}
+ </div>`;
+ makeInvoice(order);
+}
+
+function makeInvoice(o){
+ const items=Array.isArray(o.items)?o.items:[];
+ const rows=items.map((x,i)=>`<tr>
+ <td>${i+1}</td>
+ <td>${escapeHtml(x.product_name)}</td>
+ <td>${Number(x.quantity).toLocaleString("fa-IR")}</td>
+ <td>${money(x.unit_price)}</td>
+ <td>${money(Number(x.quantity)*Number(x.unit_price))}</td>
+ </tr>`).join("");
+
+ document.getElementById("invoiceArea").innerHTML=`
+ <div class="invoice">
+ <h3>فاکتور فروش پخش منصف</h3>
+ <p style="text-align:center">شماره سفارش: ${escapeHtml(o.order_number)}</p>
+ <hr>
+ <b>فروشنده:</b> پخش منصف<br>
+ <b>تلفن فروشنده:</b> 09129543605<br><br>
+ <b>خریدار:</b> ${escapeHtml(o.shop_name)}<br>
+ <b>موبایل:</b> ${escapeHtml(o.phone)}<br>
+ <b>آدرس:</b> ${escapeHtml(o.address)}<br>
+ <b>تاریخ:</b> ${new Date(o.created_at).toLocaleDateString("fa-IR")}<br>
+ <b>وضعیت:</b> ${escapeHtml(o.status)}
+ <br><br>
+ <table>
+ <thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>فی</th><th>جمع</th></tr></thead>
+ <tbody>${rows}</tbody>
+ </table>
+ <p>جمع کالاها: <b>${money(o.total_amount)}</b></p>
+ <p>هزینه ارسال: <b>رایگان</b></p>
+ <h3>مبلغ نهایی: ${money(o.total_amount)}</h3>
+ <p style="text-align:center">از خرید شما سپاسگزاریم 🌹</p>
+ </div>
+ <button class="primary no-print" onclick="window.print()">چاپ / ذخیره فاکتور PDF</button>`;
+}
 
 loadProducts();
 renderCart();
