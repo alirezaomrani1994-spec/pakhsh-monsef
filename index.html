@@ -4,136 +4,117 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#126b48">
-<title>پخش منصف | پخش عمده</title>
+<title>پخش منصف | پخش عمده مواد غذایی</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7f5;color:#202b25;font-family:Tahoma,Arial,sans-serif}
-header{background:#126b48;color:white;padding:22px 18px;border-radius:0 0 24px 24px}
-.top{display:flex;align-items:center;justify-content:space-between}
-.logo{font-size:25px;font-weight:bold}
-.logo small{display:block;font-size:12px;font-weight:normal;margin-top:7px}
-.cart{background:white;color:#126b48;padding:10px 14px;border-radius:12px;font-weight:bold}
-.hero{margin-top:24px;line-height:2}
-.hero h2{margin:0;font-size:21px}
-.hero p{font-size:13px;margin:6px 0}
-.info{display:flex;gap:8px;margin-top:15px;flex-wrap:wrap}
-.info span{background:#ffffff22;padding:8px 11px;border-radius:9px;font-size:11px}
-main{padding:18px}
-.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;font-size:14px;margin-bottom:18px}
-h3{font-size:17px;margin:18px 0 12px}
-.categories{display:flex;gap:9px;overflow:auto;padding-bottom:10px}
-.cat{white-space:nowrap;border:1px solid #ddd;background:white;border-radius:20px;padding:10px 15px;font-size:12px}
-.cat.active{background:#126b48;color:white}
-.products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.product{background:white;border-radius:15px;padding:12px;border:1px solid #eee}
-.photo{height:105px;background:#eef4ef;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:42px}
-.product h4{font-size:13px;margin:12px 0 6px}
-.product p{font-size:11px;color:#777}
-.price{font-weight:bold;color:#126b48;font-size:13px}
-.add,.submit{width:100%;border:0;background:#126b48;color:white;padding:12px;border-radius:9px;margin-top:10px;font-size:13px}
-.cartbox{background:white;border-radius:15px;padding:16px;margin-top:24px}
-.cartrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eee;font-size:12px}
-.qty button{border:0;background:#e8f2eb;color:#126b48;border-radius:6px;padding:5px 9px}
-.orderform input,.orderform textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin-top:10px;font-family:inherit;font-size:13px}
-.note{font-size:11px;color:#777;line-height:2}
-footer{text-align:center;padding:25px;color:#888;font-size:11px}
+body{margin:0;background:#f4f6f5;color:#222;font-family:tahoma,Arial}
+header{background:#087b52;color:white;padding:22px 15px;text-align:center}
+header h1{margin:0 0 8px;font-size:25px}
+header p{margin:0;font-size:13px}
+.banner{background:#e5f5ec;color:#087b52;text-align:center;padding:13px;font-weight:bold}
+.container{max-width:950px;margin:auto;padding:15px}
+.search{width:100%;padding:14px;border:1px solid #ddd;border-radius:10px;font:inherit;margin:10px 0 15px}
+h2{font-size:19px}
+#products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px}
+.product{background:white;border-radius:13px;padding:12px;box-shadow:0 2px 9px #0000000c;overflow:hidden}
+.product img{width:100%;height:145px;object-fit:contain;background:#fafafa;border-radius:9px}
+.product h3{font-size:15px;line-height:1.7;min-height:42px}
+.price{font-size:13px;line-height:2}
+.buy{color:#087b52;font-weight:bold}
+.consumer{color:#555}
+.status{font-size:12px;color:#087b52}
+.unavailable{color:#c62828}
+.empty{background:white;padding:20px;border-radius:10px;text-align:center;grid-column:1/-1}
+footer{text-align:center;padding:25px;color:#777;font-size:12px}
 </style>
 </head>
 <body>
+
 <header>
-<div class="top">
-<div class="logo">پخش منصف<small>پخش عمده مواد غذایی و مصرفی</small></div>
-<div class="cart">🛒 سبد خرید <span id="count">۰</span></div>
-</div>
-<div class="hero">
-<h2>خرید عمده، آسان و مطمئن</h2>
-<p>سفارش خود را ثبت کنید؛ تأیید و ارسال با پخش منصف</p>
-<div class="info">
-<span>✓ حداقل سفارش ۴ میلیون تومان</span>
-<span>🚚 ارسال رایگان</span>
-</div>
-</div>
+<h1>پخش منصف</h1>
+<p>پخش عمده مواد غذایی و مصرفی فروشگاه‌ها</p>
 </header>
-<main>
-<input class="search" id="search" placeholder="🔍 جستجوی نام کالا..." oninput="render()">
-<h3>دسته‌بندی کالاها</h3>
-<div class="categories" id="categories"></div>
-<h3>محصولات</h3>
-<div class="products" id="products"></div>
-<div class="cartbox">
-<h3>سبد خرید شما</h3>
-<div id="cartitems">سبد خرید خالی است.</div>
-<div class="total">جمع کل: <span id="total">۰</span> تومان</div>
-<p class="note">حداقل سفارش ۴ میلیون تومان است. ارسال برای همه سفارش‌ها رایگان است.</p>
-<h3>اطلاعات سفارش</h3>
-<div class="orderform">
-<input id="store" placeholder="نام فروشگاه">
-<input id="phone" placeholder="شماره تماس" inputmode="tel">
-<textarea id="address" placeholder="آدرس دقیق فروشگاه" rows="3"></textarea>
-<button class="submit" onclick="submitOrder()">ثبت سفارش</button>
-</div>
-<p class="note" id="message"></p>
+
+<div class="banner">ارسال سفارش‌ها رایگان است</div>
+
+<main class="container">
+<h2>فهرست کالاها</h2>
+<input id="search" class="search" placeholder="جستجوی نام کالا یا دسته‌بندی...">
+<div id="products">
+<div class="empty">در حال دریافت محصولات...</div>
 </div>
 </main>
-<footer>پخش منصف | همراه مطمئن کسب‌وکار شما</footer>
+
+<footer>تمام حقوق متعلق به پخش منصف است</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const categories=["همه کالاها","روغن و چربی","برنج و حبوبات","رب و کنسرو","ماکارونی","نوشیدنی","لبنیات","شوینده"];
-const products=[
-{name:"روغن مایع",cat:"روغن و چربی",price:250000,icon:"🫒"},
-{name:"برنج ایرانی",cat:"برنج و حبوبات",price:1800000,icon:"🍚"},
-{name:"رب گوجه فرنگی",cat:"رب و کنسرو",price:85000,icon:"🥫"},
-{name:"ماکارونی",cat:"ماکارونی",price:55000,icon:"🍝"},
-{name:"نوشابه",cat:"نوشیدنی",price:45000,icon:"🥤"},
-{name:"شیر",cat:"لبنیات",price:65000,icon:"🥛"},
-{name:"مایع ظرفشویی",cat:"شوینده",price:95000,icon:"🧴"},
-{name:"لوبیا چیتی",cat:"برنج و حبوبات",price:220000,icon:"🫘"}
-];
-let selected="همه کالاها",cart={};
-const money=n=>Math.round(n).toLocaleString("fa-IR");
-function showCategories(){
-document.getElementById("categories").innerHTML=categories.map(c=>
-`<button class="cat ${selected===c?'active':''}" onclick="choose('${c}')">${c}</button>`).join("");
+const SUPABASE_URL="https://ppmvwqwbdtavscxfagjb.supabase.co";
+const SUPABASE_KEY="sb_publishable_zA48gwDkqK_ik11n9-Wclg_zyxeVwhO";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let allProducts=[];
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+ }[c]));
 }
-function choose(c){selected=c;showCategories();render();}
-function render(){
-let q=document.getElementById("search").value.trim();
-let list=products.filter(p=>(selected==="همه کالاها"||p.cat===selected)&&p.name.includes(q));
-document.getElementById("products").innerHTML=list.map(p=>`
-<div class="product">
-<div class="photo">${p.icon}</div>
-<h4>${p.name}</h4><p>${p.cat}</p>
-<div class="price">${money(p.price)} تومان</div>
-<button class="add" onclick="add('${p.name}')">افزودن به سبد خرید +</button>
-</div>`).join("")||"کالایی پیدا نشد.";
-drawCart();
+
+function money(value){
+ return Number(value||0).toLocaleString("fa-IR")+" تومان";
 }
-function add(name){cart[name]=(cart[name]||0)+1;drawCart();}
-function change(name,n){cart[name]=(cart[name]||0)+n;if(cart[name]<=0)delete cart[name];drawCart();}
-function drawCart(){
-let names=Object.keys(cart),total=0,count=0;
-document.getElementById("cartitems").innerHTML=names.length?names.map(name=>{
-let p=products.find(x=>x.name===name),sum=p.price*cart[name];
-total+=sum;count+=cart[name];
-return `<div class="cartrow"><span>${name}<br>${money(sum)} تومان</span>
-<span class="qty"><button onclick="change('${name}',-1)">−</button> ${money(cart[name])} <button onclick="change('${name}',1)">+</button></span></div>`;
-}).join(""):"سبد خرید خالی است.";
-document.getElementById("total").textContent=money(total);
-document.getElementById("count").textContent=money(count);
+
+function showProducts(list){
+ const area=document.getElementById("products");
+
+ if(!list.length){
+  area.innerHTML='<div class="empty">کالایی پیدا نشد.</div>';
+  return;
+ }
+
+ area.innerHTML=list.map(p=>`
+ <article class="product">
+ ${p.image_url?`<img src="${escapeHTML(p.image_url)}" alt="${escapeHTML(p.name)}">`:""}
+ <h3>${escapeHTML(p.name)}</h3>
+ <div class="muted">${escapeHTML(p.category||"")}</div>
+ <div class="price buy">قیمت خرید: ${money(p.purchase_price)}</div>
+ <div class="price consumer">قیمت مصرف‌کننده: ${money(p.consumer_price)}</div>
+ <div class="${p.is_available?"status":"status unavailable"}">
+ ${p.is_available?"موجود":"ناموجود"}
+ </div>
+ </article>
+ `).join("");
 }
-function submitOrder(){
-let names=Object.keys(cart);
-let total=names.reduce((s,n)=>s+products.find(p=>p.name===n).price*cart[n],0);
-let store=document.getElementById("store").value.trim();
-let phone=document.getElementById("phone").value.trim();
-let address=document.getElementById("address").value.trim();
-let msg=document.getElementById("message");
-if(!names.length){msg.textContent="ابتدا کالا به سبد خرید اضافه کنید.";return;}
-if(total<4000000){msg.textContent="حداقل مبلغ سفارش ۴ میلیون تومان است.";return;}
-if(!store||!phone||!address){msg.textContent="لطفاً اطلاعات فروشگاه و تماس را کامل کنید.";return;}
-msg.textContent="این نسخه نمایشی است؛ برای دریافت واقعی سفارش باید پایگاه داده و پنل مدیریت متصل شود.";
+
+async function loadProducts(){
+ const area=document.getElementById("products");
+ area.innerHTML='<div class="empty">در حال دریافت محصولات...</div>';
+
+ const {data,error}=await db
+ .from("products")
+ .select("id,name,category,purchase_price,consumer_price,image_url,is_available")
+ .order("created_at",{ascending:false});
+
+ if(error){
+  area.innerHTML='<div class="empty">دریافت محصولات با خطا روبه‌رو شد. لطفاً بعداً دوباره تلاش کنید.</div>';
+  return;
+ }
+
+ allProducts=data||[];
+ showProducts(allProducts);
 }
-showCategories();render();
+
+document.getElementById("search").addEventListener("input",function(){
+ const q=this.value.trim().toLowerCase();
+ const filtered=allProducts.filter(p=>
+  (p.name||"").toLowerCase().includes(q)||
+  (p.category||"").toLowerCase().includes(q)
+ );
+ showProducts(filtered);
+});
+
+loadProducts();
 </script>
 </body>
 </html>
