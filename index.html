@@ -16,7 +16,7 @@ header p{margin:0;font-size:13px}
 input,textarea,button{font:inherit}
 .search{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:12px 0}
 #products{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px}
-.product,.cart,.checkout{background:white;border-radius:13px;padding:13px;box-shadow:0 2px 8px #0000000c}
+.product,.cart,.checkout,.tracking{background:white;border-radius:13px;padding:13px;box-shadow:0 2px 8px #0000000c}
 .product img{width:100%;height:140px;object-fit:contain;background:#fafafa;border-radius:9px}
 .product h3{font-size:15px;line-height:1.7;min-height:42px}
 .price{font-size:13px;line-height:2}
@@ -30,13 +30,15 @@ button{border:0;border-radius:9px;padding:11px;cursor:pointer}
 .cart-item{border-bottom:1px solid #eee;padding:12px 0;display:flex;justify-content:space-between;gap:8px;align-items:center}
 .qty button{background:#e8f3ed;color:#087b52;padding:7px 12px}
 .remove{background:#fee;color:#b22;padding:7px}
-.checkout{margin-top:15px}
-.checkout input,.checkout textarea{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:9px}
+.checkout,.tracking{margin-top:15px}
+.checkout input,.checkout textarea,.tracking input{width:100%;padding:12px;margin:6px 0 12px;border:1px solid #ddd;border-radius:9px}
 .checkout textarea{min-height:75px}
-.submit{width:100%;background:#087b52;color:white;font-weight:bold;margin-top:8px}
+.submit,.trackBtn{width:100%;background:#087b52;color:white;font-weight:bold;margin-top:8px}
 .total{font-size:18px;font-weight:bold;color:#087b52}
 .note{font-size:12px;color:#777;line-height:1.8}
-#message{padding:12px;background:#eef5f1;border-radius:9px;margin:10px 0;display:none}
+#message,#trackResult{padding:12px;background:#eef5f1;border-radius:9px;margin:10px 0;display:none;overflow-wrap:anywhere}
+.trackOrder{background:#f8faf9;padding:12px;border-radius:10px;margin-top:12px;line-height:2}
+.trackItem{border-bottom:1px solid #ddd;padding:8px 0}
 footer{text-align:center;color:#777;font-size:12px;padding:25px}
 </style>
 </head>
@@ -83,6 +85,21 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
 <button class="submit" id="submitBtn">ثبت نهایی سفارش</button>
 <p class="note">سفارش شما ابتدا بررسی می‌شود و پس از تأیید، برای تهیه و ارسال هماهنگی انجام خواهد شد.</p>
 </section>
+
+<section class="tracking">
+<h2>🔎 پیگیری سفارش</h2>
+<p class="note">شماره سفارش و شماره موبایلی که هنگام ثبت سفارش وارد کردی را بنویس.</p>
+
+<label>شماره سفارش</label>
+<input id="trackNumber" type="number" min="1" placeholder="مثلاً ۱">
+
+<label>شماره موبایل</label>
+<input id="trackPhone" type="tel" inputmode="tel" placeholder="مثلاً 09123456789">
+
+<button class="trackBtn" id="trackBtn">مشاهده وضعیت سفارش</button>
+<div id="trackResult"></div>
+</section>
+
 </main>
 
 <footer>تمام حقوق متعلق به پخش منصف است</footer>
@@ -253,6 +270,71 @@ $("submitBtn").onclick=async()=>{
  }finally{
   $("submitBtn").disabled=false;
   $("submitBtn").textContent="ثبت نهایی سفارش";
+ }
+};
+
+// پیگیری سفارش
+$("trackBtn").onclick=async()=>{
+ const orderNumber=Number($("trackNumber").value);
+ const phone=$("trackPhone").value.trim();
+
+ if(!Number.isInteger(orderNumber)||orderNumber<=0)
+  return alert("شماره سفارش را درست وارد کن.");
+
+ if(!/^(\+98|0)?9\d{9}$/.test(phone.replace(/[\s-]/g,"")))
+  return alert("شماره موبایل معتبر وارد کن.");
+
+ $("trackBtn").disabled=true;
+ $("trackBtn").textContent="در حال جستجو...";
+ $("trackResult").style.display="none";
+
+ try{
+  const {data,error}=await db.rpc("track_public_order",{
+   p_order_number:orderNumber,
+   p_phone:phone
+  });
+
+  if(error)throw error;
+
+  if(!data){
+   $("trackResult").textContent="سفارشی با این شماره سفارش و موبایل پیدا نشد.";
+   $("trackResult").style.display="block";
+   return;
+  }
+
+  const items=Array.isArray(data.items)?data.items:[];
+
+  const itemHTML=items.map(i=>`
+   <div class="trackItem">
+    <strong>${escapeHTML(i.name)}</strong><br>
+    تعداد: ${Number(i.quantity).toLocaleString("fa-IR")}<br>
+    قیمت واحد: ${money(i.unit_price)}<br>
+    جمع: ${money(Number(i.quantity)*Number(i.unit_price))}
+   </div>
+  `).join("");
+
+  $("trackResult").innerHTML=`
+   <div class="trackOrder">
+    <h3>سفارش شماره ${escapeHTML(data.order_number)}</h3>
+    <p>نام فروشگاه: ${escapeHTML(data.shop_name)}</p>
+    <p><strong>وضعیت سفارش: ${escapeHTML(data.status)}</strong></p>
+    <p>مبلغ کل: <strong>${money(data.total_amount)}</strong></p>
+    <p>تاریخ ثبت: ${new Date(data.created_at).toLocaleString("fa-IR")}</p>
+    <hr>
+    <strong>اقلام سفارش:</strong>
+    ${itemHTML||"اقلامی ثبت نشده است."}
+    <p>توضیحات: ${escapeHTML(data.delivery_note||"ندارد")}</p>
+   </div>
+  `;
+
+  $("trackResult").style.display="block";
+
+ }catch(error){
+  $("trackResult").textContent="خطا در پیگیری سفارش: "+error.message;
+  $("trackResult").style.display="block";
+ }finally{
+  $("trackBtn").disabled=false;
+  $("trackBtn").textContent="مشاهده وضعیت سفارش";
  }
 };
 
