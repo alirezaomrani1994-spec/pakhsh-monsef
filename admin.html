@@ -21,18 +21,22 @@ button:disabled{opacity:.5}
 .danger{background:#bd3434}
 .small{width:auto;padding:8px 12px;margin:3px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.product{border:1px solid #eee;border-radius:12px;padding:12px;margin:10px 0;overflow:auto}
+.product,.order{border:1px solid #eee;border-radius:12px;padding:13px;margin:12px 0;overflow-wrap:anywhere}
 .product img{width:85px;height:85px;object-fit:cover;border-radius:9px;float:right;margin-left:12px}
 .muted{color:#777;font-size:13px}
 .hidden{display:none!important}
 #message{padding:10px;border-radius:8px;margin:10px 0;background:#eef5f1;overflow-wrap:anywhere}
+.order h3{margin:0 0 10px;color:#087b52;font-size:17px}
+.order p{margin:8px 0;line-height:1.8}
+.item{background:#f6f7f8;padding:9px;border-radius:8px;margin:7px 0;font-size:14px}
+.status{font-weight:bold;color:#087b52}
 </style>
 </head>
 <body>
 <div class="container">
 <header>
 <h1>پخش منصف</h1>
-مدیریت محصولات و قیمت‌ها
+مدیریت محصولات و سفارش‌ها
 </header>
 
 <div id="loginBox" class="card">
@@ -43,12 +47,19 @@ button:disabled{opacity:.5}
 </div>
 
 <div id="app" class="hidden">
+
 <div class="card">
 <div class="row">
 <strong>پنل مدیریت</strong>
 <button class="secondary" id="logoutBtn">خروج از حساب</button>
 </div>
-<div id="message">آماده مدیریت محصولات</div>
+<div id="message">آماده مدیریت</div>
+</div>
+
+<div class="card">
+<h2>📦 سفارش‌های مشتریان</h2>
+<button class="secondary" id="refreshOrdersBtn">به‌روزرسانی سفارش‌ها</button>
+<div id="orders">در حال دریافت سفارش‌ها...</div>
 </div>
 
 <div class="card">
@@ -75,6 +86,7 @@ button:disabled{opacity:.5}
 <button class="secondary" id="refreshBtn">به‌روزرسانی فهرست</button>
 <div id="products">در حال دریافت کالاها...</div>
 </div>
+
 </div>
 </div>
 
@@ -88,7 +100,18 @@ let editingId = null;
 let currentImage = null;
 let productCache = [];
 
-function message(text){$("message").textContent=text;}
+const statuses = [
+"در انتظار بررسی",
+"تأیید شد",
+"در حال آماده‌سازی",
+"ارسال شد",
+"تحویل شد",
+"رد شد"
+];
+
+function message(text){
+ $("message").textContent=text;
+}
 
 function escapeHTML(value){
  return String(value ?? "").replace(/[&<>"']/g,c=>({
@@ -108,7 +131,10 @@ function showSession(loggedIn){
 async function checkSession(){
  const {data:{session}}=await db.auth.getSession();
  showSession(!!session);
- if(session) await loadProducts();
+ if(session){
+  await loadProducts();
+  await loadOrders();
+ }
 }
 
 $("loginBtn").onclick=async()=>{
@@ -121,9 +147,11 @@ $("loginBtn").onclick=async()=>{
  $("loginBtn").disabled=false;
 
  if(error)return alert("ورود ناموفق بود: "+error.message);
+
  showSession(true);
  message("با موفقیت وارد شدی.");
  await loadProducts();
+ await loadOrders();
 };
 
 $("logoutBtn").onclick=async()=>{
@@ -136,9 +164,109 @@ db.auth.onAuthStateChange((_event,session)=>{
  showSession(!!session);
 });
 
+// دریافت و نمایش سفارش‌ها
+async function loadOrders(){
+ $("orders").textContent="در حال دریافت سفارش‌ها...";
+
+ const {data,error}=await db
+  .from("orders")
+  .select("*, order_items(*)")
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("orders").textContent="خطا در دریافت سفارش‌ها: "+error.message;
+  return;
+ }
+
+ if(!data || !data.length){
+  $("orders").textContent="هنوز سفارشی ثبت نشده است.";
+  return;
+ }
+
+ $("orders").innerHTML=data.map(o=>{
+  const items=o.order_items||[];
+
+  const itemHTML=items.length
+   ? items.map(i=>`
+      <div class="item">
+       <strong>${escapeHTML(i.product_name)}</strong>
+       <br>
+       تعداد: ${Number(i.quantity).toLocaleString("fa-IR")}
+       <br>
+       قیمت واحد: ${money(i.unit_price)}
+       <br>
+       جمع: ${money(Number(i.quantity)*Number(i.unit_price))}
+      </div>
+     `).join("")
+   : "<p>اقلام سفارش پیدا نشد.</p>";
+
+  const options=statuses.map(s=>`
+   <option value="${escapeHTML(s)}" ${o.status===s?"selected":""}>
+    ${escapeHTML(s)}
+   </option>
+  `).join("");
+
+  return `
+   <div class="order">
+    <h3>سفارش شماره ${escapeHTML(o.order_number)}</h3>
+
+    <p>فروشگاه: <strong>${escapeHTML(o.shop_name)}</strong></p>
+    <p>موبایل: ${escapeHTML(o.phone)}</p>
+    <p>آدرس: ${escapeHTML(o.address)}</p>
+    <p>تاریخ ثبت: ${new Date(o.created_at).toLocaleString("fa-IR")}</p>
+
+    <hr>
+    <strong>اقلام سفارش:</strong>
+    ${itemHTML}
+
+    <p><strong>مبلغ کل: ${money(o.total_amount)}</strong></p>
+    <p>توضیحات و زمان پیشنهادی: ${escapeHTML(o.delivery_note||"ندارد")}</p>
+    <p class="status">وضعیت فعلی: ${escapeHTML(o.status)}</p>
+
+    <label>تغییر وضعیت سفارش:</label>
+    <select id="status-${o.id}">
+     ${options}
+    </select>
+
+    <button onclick="updateOrderStatus('${o.id}')">
+     ذخیره وضعیت سفارش
+    </button>
+   </div>
+  `;
+ }).join("");
+}
+
+window.updateOrderStatus=async id=>{
+ const select=$("status-"+id);
+ if(!select)return;
+
+ const newStatus=select.value;
+ message("در حال تغییر وضعیت سفارش...");
+
+ const {error}=await db
+  .from("orders")
+  .update({status:newStatus})
+  .eq("id",id);
+
+ if(error){
+  message("خطا در تغییر وضعیت: "+error.message);
+  return;
+ }
+
+ message("وضعیت سفارش با موفقیت تغییر کرد.");
+ await loadOrders();
+};
+
+$("refreshOrdersBtn").onclick=loadOrders;
+
+// مدیریت محصولات
 async function loadProducts(){
  $("products").textContent="در حال دریافت کالاها...";
- const {data,error}=await db.from("products").select("*").order("created_at",{ascending:false});
+
+ const {data,error}=await db
+  .from("products")
+  .select("*")
+  .order("created_at",{ascending:false});
 
  if(error){
   $("products").textContent="خطا در دریافت کالاها: "+error.message;
@@ -146,6 +274,7 @@ async function loadProducts(){
  }
 
  productCache=data||[];
+
  if(!productCache.length){
   $("products").textContent="هنوز کالایی ثبت نشده است.";
   return;
@@ -167,13 +296,19 @@ async function loadProducts(){
 
 async function uploadPhoto(file){
  if(!file)return currentImage;
- if(file.size>2*1024*1024)throw new Error("حجم عکس باید کمتر از ۲ مگابایت باشد.");
+ if(file.size>2*1024*1024)
+  throw new Error("حجم عکس باید کمتر از ۲ مگابایت باشد.");
+
  if(!["image/jpeg","image/png","image/webp"].includes(file.type))
   throw new Error("فرمت عکس باید JPG یا PNG یا WEBP باشد.");
 
  const ext=file.name.split(".").pop().toLowerCase();
  const path=Date.now()+"-"+crypto.randomUUID()+"."+ext;
- const {error}=await db.storage.from("products").upload(path,file,{upsert:false,contentType:file.type});
+
+ const {error}=await db.storage
+  .from("products")
+  .upload(path,file,{upsert:false,contentType:file.type});
+
  if(error)throw error;
 
  return db.storage.from("products").getPublicUrl(path).data.publicUrl;
@@ -187,6 +322,7 @@ $("saveBtn").onclick=async()=>{
  const file=$("photo").files[0];
 
  if(!name)return alert("نام کالا را وارد کن.");
+
  if(purchase===""||consumer===""||Number(purchase)<0||Number(consumer)<0)
   return alert("هر دو قیمت را درست وارد کن.");
 
@@ -195,6 +331,7 @@ $("saveBtn").onclick=async()=>{
 
  try{
   const imageUrl=file?await uploadPhoto(file):currentImage;
+
   const product={
    name,
    category,
@@ -205,6 +342,7 @@ $("saveBtn").onclick=async()=>{
   };
 
   let result;
+
   if(editingId){
    result=await db.from("products").update(product).eq("id",editingId);
   }else{
@@ -216,6 +354,7 @@ $("saveBtn").onclick=async()=>{
   message("کالا با موفقیت ذخیره شد.");
   resetForm();
   await loadProducts();
+
  }catch(error){
   message("خطا: "+error.message);
  }finally{
@@ -229,22 +368,28 @@ window.editProduct=id=>{
 
  editingId=id;
  currentImage=p.image_url;
+
  $("name").value=p.name||"";
  $("category").value=p.category||"";
  $("purchase").value=p.purchase_price;
  $("consumer").value=p.consumer_price;
  $("available").value=String(p.is_available);
  $("photo").value="";
+
  $("formTitle").textContent="ویرایش کالا";
  $("saveBtn").textContent="ثبت تغییرات";
  $("cancelBtn").classList.remove("hidden");
+
  window.scrollTo({top:0,behavior:"smooth"});
 };
 
 window.deleteProduct=async id=>{
  if(!confirm("از حذف این کالا مطمئنی؟"))return;
+
  const {error}=await db.from("products").delete().eq("id",id);
+
  if(error)return alert("خطا در حذف: "+error.message);
+
  message("کالا حذف شد.");
  await loadProducts();
 };
@@ -252,12 +397,14 @@ window.deleteProduct=async id=>{
 function resetForm(){
  editingId=null;
  currentImage=null;
+
  $("name").value="";
  $("category").value="";
  $("purchase").value="";
  $("consumer").value="";
  $("photo").value="";
  $("available").value="true";
+
  $("formTitle").textContent="افزودن کالای جدید";
  $("saveBtn").textContent="ذخیره کالا";
  $("cancelBtn").classList.add("hidden");
