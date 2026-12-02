@@ -37,14 +37,22 @@ button{border:0;border-radius:9px;padding:11px;cursor:pointer}
 .total{font-size:18px;font-weight:bold;color:#087b52}
 .note{font-size:12px;color:#777;line-height:1.8}
 #message,#trackResult{padding:12px;background:#eef5f1;border-radius:9px;margin:10px 0;display:none;overflow-wrap:anywhere}
-.trackOrder{background:#f8faf9;padding:12px;border-radius:10px;margin-top:12px;line-height:2}
-.trackItem{border-bottom:1px solid #ddd;padding:8px 0}
+.trackOrder{background:#fff;padding:15px;border:1px solid #ddd;border-radius:10px;margin-top:12px;line-height:2}
 .printBtn{width:100%;background:#1769aa;color:white;margin-top:12px;font-weight:bold}
 .invoiceTitle{text-align:center;color:#087b52}
 .invoiceFooter{text-align:center;border-top:1px dashed #aaa;margin-top:18px;padding-top:12px;font-size:12px}
+.invoiceTable{width:100%;border-collapse:collapse;text-align:center;font-size:12px;margin-top:12px}
+.invoiceTable th,.invoiceTable td{border:1px solid #bbb;padding:8px}
+.invoiceTable th{background:#e5f5ec}
 footer{text-align:center;color:#777;font-size:12px;padding:25px}
 
+@media(max-width:550px){
+ .invoiceTable{font-size:10px}
+ .invoiceTable th,.invoiceTable td{padding:5px 3px}
+}
+
 @media print{
+ @page{size:auto;margin:10mm}
  body *{visibility:hidden!important}
  #trackResult,#trackResult *{visibility:visible!important}
  #trackResult{
@@ -60,8 +68,9 @@ footer{text-align:center;color:#777;font-size:12px;padding:25px}
  .trackOrder{
   background:white!important;
   box-shadow:none!important;
-  border:1px solid #ddd;
+  border:none!important;
   margin:0;
+  padding:8px;
  }
  .no-print{display:none!important}
 }
@@ -295,7 +304,7 @@ $("submitBtn").onclick=async()=>{
  }
 };
 
-// پیگیری سفارش
+// پیگیری سفارش و نمایش فاکتور
 $("trackBtn").onclick=async()=>{
  const orderNumber=Number($("trackNumber").value);
  const phone=$("trackPhone").value.trim();
@@ -325,33 +334,65 @@ $("trackBtn").onclick=async()=>{
   }
 
   const items=Array.isArray(data.items)?data.items:[];
-  const itemHTML=items.map(i=>`
-   <div class="trackItem">
-    <strong>${escapeHTML(i.name)}</strong><br>
-    تعداد: ${Number(i.quantity).toLocaleString("fa-IR")}<br>
-    قیمت واحد: ${money(i.unit_price)}<br>
-    جمع: ${money(Number(i.quantity)*Number(i.unit_price))}
-   </div>
-  `).join("");
+
+  const itemHTML=items.length?`
+  <table class="invoiceTable">
+   <thead>
+    <tr>
+     <th>ردیف</th>
+     <th>شرح کالا</th>
+     <th>تعداد</th>
+     <th>قیمت واحد</th>
+     <th>جمع</th>
+    </tr>
+   </thead>
+   <tbody>
+    ${items.map((i,index)=>`
+    <tr>
+     <td>${(index+1).toLocaleString("fa-IR")}</td>
+     <td>${escapeHTML(i.name)}</td>
+     <td>${Number(i.quantity).toLocaleString("fa-IR")}</td>
+     <td>${money(i.unit_price)}</td>
+     <td>${money(Number(i.quantity)*Number(i.unit_price))}</td>
+    </tr>
+    `).join("")}
+   </tbody>
+  </table>`:"اقلامی ثبت نشده است.";
 
   $("trackResult").innerHTML=`
    <div class="trackOrder">
     <h2 class="invoiceTitle">پخش منصف</h2>
-    <h3>فاکتور سفارش شماره ${escapeHTML(data.order_number)}</h3>
-    <p>نام فروشگاه: ${escapeHTML(data.shop_name)}</p>
-    <p>وضعیت سفارش: <strong>${escapeHTML(data.status)}</strong></p>
-    <p>تاریخ ثبت: ${new Date(data.created_at).toLocaleString("fa-IR")}</p>
+    <p style="text-align:center">فاکتور فروش عمده</p>
+    <p style="text-align:center"><strong>شماره فاکتور: ${escapeHTML(data.order_number)}</strong></p>
     <hr>
-    <strong>اقلام سفارش:</strong>
-    ${itemHTML||"اقلامی ثبت نشده است."}
+
+    <h3>مشخصات فروشنده</h3>
+    <p>نام فروشگاه: پخش منصف</p>
+    <p>شماره تماس: 09129543605</p>
+
+    <hr>
+    <h3>مشخصات خریدار</h3>
+    <p>نام فروشگاه: ${escapeHTML(data.shop_name)}</p>
+    <p>شماره تماس: ${escapeHTML(data.phone)}</p>
+    <p>آدرس: ${escapeHTML(data.address)}</p>
+
+    <hr>
+    <p>تاریخ فاکتور: ${new Date(data.created_at).toLocaleString("fa-IR")}</p>
+    <p>وضعیت سفارش: <strong>${escapeHTML(data.status)}</strong></p>
+
+    <h3>جزئیات کالاها</h3>
+    <div style="overflow-x:auto">${itemHTML}</div>
+
     <hr>
     <p>جمع کالاها: <strong>${money(data.total_amount)}</strong></p>
     <p>هزینه ارسال: <strong>رایگان</strong></p>
     <p class="total">مبلغ نهایی: ${money(data.total_amount)}</p>
     <p>توضیحات: ${escapeHTML(data.delivery_note||"ندارد")}</p>
+
     <div class="invoiceFooter">
      از خرید شما سپاسگزاریم
      <br>پخش منصف
+     <br>09129543605
     </div>
    </div>
    <button class="printBtn no-print" onclick="window.print()">🖨️ چاپ فاکتور</button>
