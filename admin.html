@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>مدیریت پخش منصف</title>
+<title>پنل مدیریت پخش منصف</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6f4;color:#26352c;font-family:Tahoma,Arial}
@@ -12,8 +12,9 @@ header{background:#126b48;color:white;padding:22px}
 main{max-width:750px;margin:auto;padding:16px}
 .card{background:white;padding:17px;border-radius:14px;margin-bottom:15px}
 h2,h3{margin-top:0}
-input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 12px;font-family:inherit}
-button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:white;font-family:inherit}
+label{font-size:13px}
+input{width:100%;padding:12px;border:1px solid #ddd;border-radius:9px;margin:7px 0 14px;font-family:inherit}
+button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:white;font-family:inherit;margin:3px}
 .remove{background:#b53b3b}
 .preview{width:120px;height:120px;object-fit:contain;background:#eef4ef;border-radius:12px;display:block;margin:10px 0}
 .product{display:flex;gap:12px;align-items:center;border-bottom:1px solid #eee;padding:12px 0}
@@ -23,10 +24,12 @@ button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:whi
 </style>
 </head>
 <body>
+
 <header>
 <h2>پخش منصف</h2>
 <p>پنل مدیریت کالاها</p>
 </header>
+
 <main>
 <div class="card">
 <h3>افزودن کالای جدید</h3>
@@ -37,15 +40,17 @@ button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:whi
 <label>دسته‌بندی</label>
 <input id="category" placeholder="مثلاً روغن و چربی">
 
-<label>قیمت فروش به تومان</label>
-<input id="price" type="number" placeholder="قیمت کالا">
+<label>قیمت خرید (تومان)</label>
+<input id="buyPrice" type="number" placeholder="قیمت خرید">
 
-<h3>عکس محصول</h3>
-<label>انتخاب عکس از گالری گوشی</label>
+<label>قیمت مصرف‌کننده (تومان)</label>
+<input id="sellPrice" type="number" placeholder="قیمت مصرف‌کننده">
+
+<label>انتخاب عکس از گالری</label>
 <input id="file" type="file" accept="image/*">
 
-<p class="small">یا لینک مستقیم عکس از اینترنت را وارد کن:</p>
-<input id="imageUrl" type="url" placeholder="https://example.com/image.jpg">
+<p class="small">یا لینک عکس اینترنتی را وارد کن:</p>
+<input id="imageUrl" type="url" placeholder="لینک مستقیم عکس">
 
 <img id="preview" class="preview" alt="پیش‌نمایش عکس" hidden>
 
@@ -62,45 +67,22 @@ button{border:0;border-radius:9px;padding:11px 15px;background:#126b48;color:whi
 <script>
 const KEY="monsef_products";
 let products=[];
-let selectedImage="";
 
 try{
 products=JSON.parse(localStorage.getItem(KEY))||[];
 }catch(e){products=[];}
 
+products=products.map(p=>({
+...p,
+buyPrice:Number(p.buyPrice)||0,
+sellPrice:Number(p.sellPrice)||Number(p.price)||0
+}));
+
+let selectedImage="";
+
 const fileInput=document.getElementById("file");
 const urlInput=document.getElementById("imageUrl");
 const preview=document.getElementById("preview");
-
-fileInput.addEventListener("change",()=>{
-const file=fileInput.files[0];
-if(!file)return;
-if(!file.type.startsWith("image/")){
-alert("لطفاً یک فایل تصویری انتخاب کن.");
-return;
-}
-if(file.size>2*1024*1024){
-alert("حجم عکس باید کمتر از ۲ مگابایت باشد.");
-fileInput.value="";
-return;
-}
-const reader=new FileReader();
-reader.onload=()=>{
-selectedImage=reader.result;
-preview.src=selectedImage;
-preview.hidden=false;
-urlInput.value="";
-};
-reader.readAsDataURL(file);
-});
-
-urlInput.addEventListener("input",()=>{
-if(!urlInput.value.trim())return;
-selectedImage=urlInput.value.trim();
-preview.src=selectedImage;
-preview.hidden=false;
-fileInput.value="";
-});
 
 function save(){
 try{
@@ -112,31 +94,101 @@ return false;
 }
 }
 
+function money(n){
+return Number(n).toLocaleString("fa-IR");
+}
+
+fileInput.addEventListener("change",()=>{
+const file=fileInput.files[0];
+if(!file)return;
+
+if(!file.type.startsWith("image/")){
+alert("لطفاً عکس انتخاب کن.");
+return;
+}
+
+if(file.size>2*1024*1024){
+alert("حجم عکس باید کمتر از ۲ مگابایت باشد.");
+fileInput.value="";
+return;
+}
+
+const reader=new FileReader();
+reader.onload=()=>{
+selectedImage=reader.result;
+preview.src=selectedImage;
+preview.hidden=false;
+urlInput.value="";
+};
+reader.readAsDataURL(file);
+});
+
+urlInput.addEventListener("input",()=>{
+const url=urlInput.value.trim();
+if(!url)return;
+selectedImage=url;
+preview.src=url;
+preview.hidden=false;
+fileInput.value="";
+});
+
 function addProduct(){
 const name=document.getElementById("name").value.trim();
 const category=document.getElementById("category").value.trim();
-const price=Number(document.getElementById("price").value);
-if(!name||!category||price<=0){
-alert("نام، دسته‌بندی و قیمت را کامل وارد کن.");
+const buyPrice=Number(document.getElementById("buyPrice").value);
+const sellPrice=Number(document.getElementById("sellPrice").value);
+
+if(!name||!category||buyPrice<=0||sellPrice<=0){
+alert("نام، دسته‌بندی و هر دو قیمت را وارد کن.");
 return;
 }
+
 products.push({
-name,category,price,
+name,
+category,
+buyPrice,
+sellPrice,
 image:selectedImage
 });
+
 if(!save()){
 products.pop();
 return;
 }
-document.getElementById("name").value="";
-document.getElementById("category").value="";
-document.getElementById("price").value="";
+
+["name","category","buyPrice","sellPrice","imageUrl"].forEach(id=>{
+document.getElementById(id).value="";
+});
+
 fileInput.value="";
-urlInput.value="";
 selectedImage="";
 preview.hidden=true;
-document.getElementById("message").textContent="کالا در این مرورگر ذخیره شد.";
+
+document.getElementById("message").textContent="کالا ثبت شد.";
 render();
+}
+
+function editPrices(i){
+const p=products[i];
+
+const buy=prompt("قیمت خرید جدید:",p.buyPrice);
+if(buy===null)return;
+
+const sell=prompt("قیمت مصرف‌کننده جدید:",p.sellPrice);
+if(sell===null)return;
+
+const b=Number(buy);
+const s=Number(sell);
+
+if(b<=0||s<=0){
+alert("قیمت معتبر وارد کن.");
+return;
+}
+
+p.buyPrice=b;
+p.sellPrice=s;
+
+if(save())render();
 }
 
 function removeProduct(i){
@@ -146,25 +198,19 @@ if(save())render();
 }
 }
 
-function editPrice(i){
-let value=prompt("قیمت جدید به تومان:",products[i].price);
-if(value===null)return;
-let price=Number(value);
-if(price<=0)return alert("قیمت معتبر وارد کن.");
-products[i].price=price;
-if(save())render();
-}
-
 function render(){
-document.getElementById("products").innerHTML=products.map((p,i)=>`
+document.getElementById("products").innerHTML=
+products.map((p,i)=>`
 <div class="product">
-<img src="${p.image||''}" alt="" onerror="this.style.display='none'">
+<img src="${escapeText(p.image||"")}" alt="عکس کالا"
+onerror="this.style.display='none'">
 <div class="details">
 <strong>${escapeText(p.name)}</strong><br>
-${escapeText(p.category)}<br>
-${Number(p.price).toLocaleString("fa-IR")} تومان<br>
-<button onclick="editPrice(${i})">تغییر قیمت</button>
-<button class="remove" onclick="removeProduct(${i})">حذف</button>
+دسته‌بندی: ${escapeText(p.category)}<br>
+قیمت خرید: ${money(p.buyPrice)} تومان<br>
+قیمت مصرف‌کننده: ${money(p.sellPrice)} تومان<br>
+<button onclick="editPrices(${i})">ویرایش قیمت‌ها</button>
+<button class="remove" onclick="removeProduct(${i})">حذف کالا</button>
 </div>
 </div>
 `).join("")||"هنوز کالایی ثبت نشده است.";
@@ -172,9 +218,12 @@ ${Number(p.price).toLocaleString("fa-IR")} تومان<br>
 
 function escapeText(s){
 return String(s).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+"&":"&amp;","<":"&lt;",">":"&gt;",
+'"':"&quot;","'":"&#39;"
 }[c]));
 }
+
+save();
 render();
 </script>
 </body>
