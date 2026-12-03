@@ -8,8 +8,9 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f6fb;color:#222;font-family:tahoma,Arial;padding-bottom:95px}
+body{margin:0;background:#f5f6fb;color:#222;font-family:tahoma,Arial;padding-bottom:90px}
 button,input,textarea{font-family:inherit}
+button{cursor:pointer}
 header{background:white;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 10px #0001;position:sticky;top:0;z-index:10}
 .logo{display:flex;align-items:center;gap:10px}
 .logo-icon{font-size:40px}
@@ -26,23 +27,28 @@ header{background:white;padding:12px 16px;display:flex;align-items:center;justif
 .cat strong{font-size:14px;text-align:center}
 .cat .arrow{position:absolute;left:10px;bottom:10px;background:#07834e;color:white;border-radius:50%;width:27px;height:27px;display:grid;place-items:center}
 .products{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.product{background:white;border-radius:17px;overflow:hidden;box-shadow:0 3px 12px #0001;padding:10px;position:relative}
+.product{background:white;border-radius:17px;overflow:hidden;box-shadow:0 3px 12px #0001;padding:10px;position:relative;min-width:0}
 .product img{width:100%;height:120px;object-fit:contain;background:#fff;border-radius:12px}
-.product h3{font-size:14px;margin:9px 0;line-height:1.8}
+.product h3{font-size:14px;margin:9px 0;line-height:1.8;min-height:25px}
 .price{font-size:12px;line-height:2}
 .price b{color:#087b4d}
 .consumer{color:#555}
 .add{width:100%;border:0;background:#087b4d;color:white;padding:10px;border-radius:11px;margin-top:8px;font-size:13px}
+.product-qty{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;background:#edf7f1;border-radius:11px;padding:5px}
+.product-qty button{border:0;background:#087b4d;color:white;border-radius:8px;width:34px;height:34px;font-size:22px;line-height:1}
+.product-qty .minus{background:#e8f5ee;color:#087b4d}
+.product-qty strong{font-size:15px;min-width:22px;text-align:center}
 .feature-tag{position:absolute;top:12px;right:12px;background:#ed1c24;color:white;padding:5px 9px;border-radius:20px;font-size:11px;z-index:2}
 input,textarea{width:100%;padding:13px;border:1px solid #ddd;border-radius:12px;background:white;font-size:14px;margin:6px 0}
 textarea{min-height:75px;resize:vertical}
 .primary{background:#087b4d;color:white;border:0;border-radius:12px;padding:13px;width:100%;font-size:15px;margin-top:10px}
 .secondary{background:#eee;color:#333;border:0;border-radius:12px;padding:12px;width:100%;margin-top:8px}
-.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -4px 18px #0002;border-radius:24px 24px 0 0;display:grid;grid-template-columns:repeat(4,1fr);z-index:20;padding:9px 4px max(12px,env(safe-area-inset-bottom))}
-.nav{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:#333;position:relative}
-.nav .ico{font-size:29px}
-.nav.active{font-weight:bold}
-.count{position:absolute;top:-3px;right:calc(50% - 28px);background:#e71925;color:white;border-radius:20px;padding:2px 7px;font-size:11px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;box-shadow:0 -4px 18px #0002;border-radius:22px 22px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));z-index:20;padding:8px 3px max(10px,env(safe-area-inset-bottom));align-items:center;direction:rtl}
+.nav{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;color:#555;position:relative;white-space:nowrap;min-width:0;width:100%;padding:3px 0;line-height:1.4}
+.nav .ico{width:27px;height:27px;display:flex;align-items:center;justify-content:center}
+.nav .ico svg{width:25px;height:25px;display:block}
+.nav.active{font-weight:bold;color:#087b4d}
+.count{position:absolute;top:-2px;right:calc(50% - 27px);background:#e71925;color:white;border-radius:20px;padding:2px 6px;font-size:10px;min-width:18px;text-align:center}
 .page{display:none}
 .page.active{display:block}
 .panel{background:white;border-radius:17px;padding:16px;margin:14px 16px;box-shadow:0 3px 12px #0001}
@@ -63,6 +69,11 @@ textarea{min-height:75px;resize:vertical}
 .success-card h2{color:#087b4d}
 .success-card p{line-height:2;font-size:14px}
 .success-number{background:#eaf7ef;border:2px dashed #07834e;border-radius:16px;padding:18px 8px;margin:18px 0;color:#087b4d;font-size:30px;font-weight:bold;direction:ltr}
+@media(max-width:360px){
+ .nav{font-size:10px}
+ .nav .ico{width:24px;height:24px}
+ .nav .ico svg{width:23px;height:23px}
+}
 @media print{
  body{background:white;padding:0}
  header,.banner,.bottom,.no-print{display:none!important}
@@ -168,10 +179,31 @@ textarea{min-height:75px;resize:vertical}
 </div>
 
 <nav class="bottom">
- <button class="nav active" id="navCategory" onclick="goPage('categoryPage','navCategory')"><span class="ico" style="color:#087bff">▦</span>دسته‌بندی</button>
- <button class="nav" id="navSearch" onclick="goPage('searchPage','navSearch')"><span class="ico" style="color:#ef8b00">⌕</span>جستجو</button>
- <button class="nav" id="navCart" onclick="goPage('cartPage','navCart')"><span class="ico" style="color:#07894c">🛒</span><span id="cartCount" class="count hidden">0</span>سبد خرید</button>
- <button class="nav" id="navTrack" onclick="goPage('trackPage','navTrack')"><span class="ico" style="color:#8b20c5">☑</span>پیگیری</button>
+ <button class="nav active" id="navCategory" onclick="goPage('categoryPage','navCategory')">
+  <span class="ico">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#087bff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>
+  </span>
+  دسته‌بندی
+ </button>
+ <button class="nav" id="navSearch" onclick="goPage('searchPage','navSearch')">
+  <span class="ico">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#ef8b00" stroke-width="2" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="7.2"/><path d="m16.2 16.2 4.3 4.3"/></svg>
+  </span>
+  جستجو
+ </button>
+ <button class="nav" id="navCart" onclick="goPage('cartPage','navCart')">
+  <span class="ico">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#07894c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.5a2 2 0 0 0 1.9-1.5L21 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+  </span>
+  <span id="cartCount" class="count hidden">0</span>
+  سبد خرید
+ </button>
+ <button class="nav" id="navTrack" onclick="goPage('trackPage','navTrack')">
+  <span class="ico">
+   <svg viewBox="0 0 24 24" fill="none" stroke="#8b20c5" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10a2 2 0 0 1 2 2v16H5V5a2 2 0 0 1 2-2Z"/><path d="M9 3.5h6v3H9z"/><path d="m8.5 13 2.2 2.2 4.8-4.8"/></svg>
+  </span>
+  پیگیری
+ </button>
 </nav>
 
 <script>
@@ -182,6 +214,7 @@ const MIN_ORDER=4000000;
 
 let products=[];
 let cart=[];
+let selectedCategory="";
 
 const money=n=>Number(n||0).toLocaleString("fa-IR")+" تومان";
 
@@ -212,28 +245,47 @@ async function loadProducts(){
  renderProducts();
 }
 
+function getCartQuantity(id){
+ const item=cart.find(x=>x.id===id);
+ return item?item.quantity:0;
+}
+
 function productCard(p){
  const img=p.image_url||"";
+ const quantity=getCartQuantity(p.id);
+ const controls=quantity>0
+ ?`<div class="product-qty">
+    <button onclick="changeProductQty('${p.id}',1)" aria-label="افزایش">+</button>
+    <strong>${quantity.toLocaleString("fa-IR")}</strong>
+    <button class="minus" onclick="changeProductQty('${p.id}',-1)" aria-label="کاهش">−</button>
+   </div>`
+ :`<button class="add" onclick="changeProductQty('${p.id}',1)">افزودن به سبد خرید</button>`;
+
  return `<div class="product">
  ${p.is_featured?'<span class="feature-tag">⭐ ویژه</span>':''}
  <img src="${escapeHtml(img)}" onerror="this.style.display='none'" alt="">
  <h3>${escapeHtml(p.name)}</h3>
  <div class="price"><b>قیمت خرید:</b> ${money(p.purchase_price)}</div>
  <div class="price consumer">قیمت مصرف‌کننده: ${money(p.consumer_price)}</div>
- <button class="add" onclick="addToCart('${p.id}')">افزودن به سبد خرید</button>
+ ${controls}
  </div>`;
 }
 
 function renderProducts(){
  const featured=products.filter(p=>p.is_featured);
  document.getElementById("featuredProducts").innerHTML=featured.length?featured.map(productCard).join(""):'<div class="muted">هنوز محصول ویژه‌ای انتخاب نشده است.</div>';
- document.getElementById("allProducts").innerHTML=products.length?products.map(productCard).join(""):'<div class="muted">هنوز کالایی ثبت نشده است.</div>';
+
+ const shown=selectedCategory
+ ?products.filter(p=>(p.category||"").includes(selectedCategory))
+ :products;
+
+ document.getElementById("allTitle").textContent=selectedCategory?"کالاهای "+selectedCategory:"🛍️ همه محصولات";
+ document.getElementById("allProducts").innerHTML=shown.length?shown.map(productCard).join(""):'<div class="muted">در این بخش هنوز کالایی ثبت نشده است.</div>';
 }
 
 function chooseCategory(cat){
- const matched=products.filter(p=>(p.category||"").includes(cat));
- document.getElementById("allTitle").textContent="کالاهای "+cat;
- document.getElementById("allProducts").innerHTML=matched.length?matched.map(productCard).join(""):'<div class="muted">در این دسته هنوز کالایی ثبت نشده است.</div>';
+ selectedCategory=cat;
+ renderProducts();
  document.getElementById("allProducts").scrollIntoView({behavior:"smooth",block:"start"});
 }
 
@@ -243,14 +295,37 @@ function searchProducts(){
  document.getElementById("searchResults").innerHTML=found.length?found.map(productCard).join(""):'<div class="muted">کالایی پیدا نشد.</div>';
 }
 
-function addToCart(id){
+function refreshProductViews(){
+ renderProducts();
+ const searchInput=document.getElementById("searchInput");
+ if(searchInput.value.trim())searchProducts();
+}
+
+function changeProductQty(id,change){
  const p=products.find(x=>x.id===id);
  if(!p)return;
+
  const item=cart.find(x=>x.id===id);
- if(item)item.quantity++;
- else cart.push({id:p.id,name:p.name,price:Number(p.purchase_price),quantity:1});
+
+ if(item){
+  item.quantity+=change;
+  if(item.quantity<=0)cart=cart.filter(x=>x.id!==id);
+ }else if(change>0){
+  cart.push({
+   id:p.id,
+   name:p.name,
+   price:Number(p.purchase_price),
+   quantity:1
+  });
+ }
+
  updateCartCount();
  renderCart();
+ refreshProductViews();
+}
+
+function addToCart(id){
+ changeProductQty(id,1);
 }
 
 function updateCartCount(){
@@ -282,16 +357,19 @@ function renderCart(){
 }
 
 function changeQty(i,n){
+ if(!cart[i])return;
  cart[i].quantity+=n;
  if(cart[i].quantity<=0)cart.splice(i,1);
  updateCartCount();
  renderCart();
+ refreshProductViews();
 }
 
 function removeItem(i){
  cart.splice(i,1);
  updateCartCount();
  renderCart();
+ refreshProductViews();
 }
 
 function checkout(){
@@ -355,6 +433,7 @@ async function submitOrder(){
  cart=[];
  updateCartCount();
  renderCart();
+ refreshProductViews();
  document.getElementById("checkoutBox").classList.add("hidden");
  document.getElementById("successOrderNumber").textContent=String(orderNumber);
  document.getElementById("trackNumber").value=orderNumber;
